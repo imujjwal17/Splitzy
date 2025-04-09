@@ -1,2 +1,52 @@
-node_modules
-.next
+# Node modules
+node_modules/
+
+# Build output
+.next/
+out/
+
+# Local env files
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Coverage
+coverage/
+
+# Build artifacts
+dist/
+build/
+
+# MongoDB
+dump/
+*.mongodb
+
+# Dependency lockfiles (optional, depending on lock strategy)
+# package-lock.json
+# yarn.lock
+
+# Optional: Ignore uploads or local data folders
+public/uploads/
+data/
