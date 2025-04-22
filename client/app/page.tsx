@@ -8,7 +8,6 @@ export default function Home() {
   const goToLogin = () => {
     router.push("/login"); // Replace with "/signup" for signup
   };
-
   return (
     <main className="p-4">
       <h1 className="text-3xl text-center font-serif mb-4">Landing Page</h1>
