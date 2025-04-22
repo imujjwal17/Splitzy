@@ -9,7 +9,7 @@ export default function Home() {
     router.push("/login"); // Replace with "/signup" for signup
   };
   return (
-    <main className="p-4">
+    <main className="p-4 flex items-center min-h-screen justify-center flex-col">
       <h1 className="text-3xl text-center font-serif mb-4">Landing Page</h1>
       <button 
         onClick={goToLogin}
