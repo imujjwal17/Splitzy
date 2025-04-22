@@ -1,10 +1,10 @@
 import React from "react";
 import Image from "next/image";
 import {
-  House,
-  User,
+  BookUser,
+  LayoutDashboard,
   Clock,
-  BookCheck,
+  NotebookText,
   Users,
   UserPlus,
   Settings,
@@ -25,19 +25,19 @@ function Dashboard() {
           <p className="text-gray-500 mb-2">Main</p>
           <ul className="space-y-4">
             <li className="flex items-center gap-2 text-xl">
-              <House size={18} />
-              <span>Friends</span>
+              <LayoutDashboard size={18} />
+              <span>Dashboard</span>
             </li>
             <li className="flex items-center gap-2 text-xl">
-              <User size={18} />
-              <span>Dashboard</span>
+              <BookUser size={18} />
+              <span>Friends</span>
             </li>
             <li className="flex items-center gap-2 text-xl">
               <Clock size={18} />
               <span>Activity</span>
             </li>
             <li className="flex items-center gap-2 text-xl">
-              <BookCheck size={18} />
+              <NotebookText size={18} />
               <span>Ledgers</span>
             </li>
           </ul>
