@@ -1,7 +1,11 @@
+require('dotenv').config();
 const express = require('express');
+const connectDB = require('./config/db');
+
 const app = express();
 
-// Optional: middleware, routes etc.
+connectDB();
+
 app.get('/', (req, res) => {
   res.send('Hello, Splitzy!');
 });
@@ -9,4 +13,3 @@ app.get('/', (req, res) => {
 app.listen(3000, () => {
   console.log('Server is running on port 3000');
 });
-
