@@ -10,8 +10,8 @@ export default function DashboardPage() {
           <h1 className="text-4xl font-bold font-rubik">Dashboard</h1>
           <p>Manage your expenses and track balances with friends</p>
         </div>
-        <button className="flex text-white bg-[#8b5cf6] hover:bg-[#7c3aed] rounded-lg font-medium text-sm gap-1 px-4 py-2">
-          <span>+</span>Add Expense
+        <button className="flex text-white bg-[#8b5cf6] hover:bg-[#7c3aed] rounded-lg font-bold text-sm gap-1 px-4 py-2">
+          <span className="font-bold">+</span>Add Expense
         </button>
       </div>
       {/* Card Components */}
