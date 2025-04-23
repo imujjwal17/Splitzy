@@ -21,7 +21,7 @@ const mainLinks = [
 
 const groupLinks = [
   { name: "My Groups", icon: Users, href: "/groups" },
-  { name: "Create Groups", icon: UserPlus, href: "/groups/create" },
+  { name: "Create Groups", icon: UserPlus, href: "/create" },
 ];
 
 const Sidebar = () => {
@@ -65,14 +65,14 @@ const Sidebar = () => {
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-6">
-        <div className="flex items-center space-x-2 mb-3">
+      <div className="px-5 py-6">
+        <div className="flex items-center space-x-2 mb-3  hover:bg-stone-800 py-2 px-2 rounded-2xl">
           <div className="w-7 h-7 rounded-full bg-gray-300" />
-          <span>Profile</span>
+          <span className="text-xl">Profile</span>
         </div>
-        <Link href="/settings" className="flex items-center space-x-2 hover:text-[#10b981] transition-colors">
-          <Settings size={20} />
-          <span>Settings</span>
+        <Link href="/settings" className="flex items-center space-x-2   hover:bg-stone-800 py-2 px-2 rounded-2xl">
+          <Settings size={25} />
+          <span className="text-xl">Settings</span>
         </Link>
       </div>
     </aside>
