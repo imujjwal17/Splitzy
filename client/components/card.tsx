@@ -5,7 +5,7 @@ type CardProps = {
   subtitle: string;
   amount: string | number;
   amountColor?: string;
-  footer?: React.ReactNode;  // Changed to React.ReactNode to handle more complex footer content
+  footer?: React.ReactNode;
   footerColor?: string;
 };
 
