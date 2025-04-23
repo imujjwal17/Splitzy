@@ -42,7 +42,7 @@ const Sidebar = () => {
           <ul className="space-y-4">
             {mainLinks.map(({ name, icon: Icon, href }) => (
               <li key={name}>
-                <Link href={href} className="flex items-center gap-2 text-xl hover:text-[#10b981] transition-colors">
+                <Link href={href} className="flex items-center gap-2  hover:text-[#10b981] transition-colors">
                   <Icon size={18} />
                   <span>{name}</span>
                 </Link>
@@ -54,7 +54,7 @@ const Sidebar = () => {
           <ul className="space-y-4">
             {groupLinks.map(({ name, icon: Icon, href }) => (
               <li key={name}>
-                <Link href={href} className="flex items-center gap-2 text-xl hover:text-[#10b981] transition-colors">
+                <Link href={href} className="flex items-center gap-2 hover:text-[#10b981] transition-colors">
                   <Icon size={18} />
                   <span>{name}</span>
                 </Link>
