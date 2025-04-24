@@ -11,7 +11,7 @@ function Friends() {
           <h1 className="text-4xl font-bold font-rubik">Friends</h1>
           <p>Manage your friends and incoming requests</p>
         </div>
-        <Button children={undefined}>
+        <Button>
           <UserPlus className="w-4 h-4 font-bold" />
           Add friends
         </Button>

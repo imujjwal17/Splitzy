@@ -11,7 +11,7 @@ export default function DashboardPage() {
           <h1 className="text-4xl font-bold font-rubik">Dashboard</h1>
           <p>Manage your expenses and track balances with friends</p>
         </div>
-        <Button children={undefined} >
+        <Button>
           <span className="font-bold">+</span>Add Expense
         </Button>
       </div>
