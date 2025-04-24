@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import Card from "../../../components/card";
-import Button from "../../../components/button";
+import Card from "@/components/card";
+import Button from "@/components/button";
+import RecentTransactions from "@/components/recentTransactions";
 export default function DashboardPage() {
   return (
     <div>
@@ -59,6 +60,9 @@ export default function DashboardPage() {
           }
           footerColor="text-gray-400"
         />
+      </div>
+      <div>
+        <RecentTransactions/>
       </div>
     </div>
   );
