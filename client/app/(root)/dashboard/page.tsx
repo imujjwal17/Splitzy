@@ -1,7 +1,7 @@
 "use client";
 
-import Card from "@/components/card";
-
+import React from "react";
+import Card from "../../../components/card";
 export default function DashboardPage() {
   return (
     <div>

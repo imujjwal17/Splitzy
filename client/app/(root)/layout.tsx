@@ -1,6 +1,6 @@
 // app/dashboard/layout.tsx
 import React from "react";
-import Sidebar from "@/components/sidebar";
+import Sidebar from "../../components/sidebar";
 
 export const metadata = {
   title: "Dashboard | Splitzy",
