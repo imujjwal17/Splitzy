@@ -32,8 +32,8 @@ export default function DashboardPage() {
         />
 
         <Card
-          title="You Owe"
-          subtitle="Total amount you owe to others"
+          title="You will give"
+          subtitle="Total amount you have taken from others"
           amount="₹1,200"
           amountColor="text-transparent bg-gradient-to-r from-red-400 via-red-900 to-yellow-600 bg-clip-text"
           footer="from 5 months"
@@ -41,8 +41,8 @@ export default function DashboardPage() {
         />
 
         <Card
-          title="You Are Owed"
-          subtitle="Total amount others owe you"
+          title="You will get"
+          subtitle="Total amount you will get "
           amount="₹3,700"
           amountColor="text-transparent bg-gradient-to-r from-blue-400 to-indigo-600 bg-clip-text"
           footer="to 3 friends"
