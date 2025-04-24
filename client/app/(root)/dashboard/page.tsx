@@ -2,6 +2,7 @@
 
 import React from "react";
 import Card from "../../../components/card";
+import Button from "../../../components/button";
 export default function DashboardPage() {
   return (
     <div>
@@ -10,9 +11,9 @@ export default function DashboardPage() {
           <h1 className="text-4xl font-bold font-rubik">Dashboard</h1>
           <p>Manage your expenses and track balances with friends</p>
         </div>
-        <button className="flex text-white bg-[#8b5cf6] hover:bg-[#7c3aed] rounded-lg font-bold text-sm gap-1 px-4 py-2">
+        <Button children={undefined} >
           <span className="font-bold">+</span>Add Expense
-        </button>
+        </Button>
       </div>
       {/* Card Components */}
       <div className="grid grid-cols-4 gap-4">
