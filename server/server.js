@@ -1,15 +1,22 @@
-require('dotenv').config();
-const express = require('express');
-const connectDB = require('./src/config/db');
+import dotenv from "dotenv";
+import app from "./src/app.js";
+import connectDB from "./src/db/index.js";
 
-const app = express();
+// Load environment variables from .env file
+dotenv.config({ path: "./.env" });
 
-connectDB();
+const PORT = process.env.PORT || 8001;
 
-app.get('/', (req, res) => {
-  res.send('Hello, Splitzy!');
-});
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`🚀 Server is running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("❌ MongoDB connection error:", error);
+    process.exit(1); // Exit with failure
+  }
+};
 
-app.listen(3000, () => {
-  console.log('Server is running on port 3000');
-});
+startServer();
