@@ -45,7 +45,7 @@ export default function DashboardPage() {
           subtitle="Total amount you will get "
           amount="₹3,700"
           amountColor="text-transparent bg-gradient-to-r from-blue-400 to-indigo-600 bg-clip-text"
-          footer="to 3 friends"
+          footer="from 3 friends"
           footerColor="text-gray-400"
         />
         <Card
@@ -55,14 +55,17 @@ export default function DashboardPage() {
           amountColor="text-white text-transparent bg-clip-text"
           footer={
             <span>
-              <span className="text-green-300">↑ 3</span> more than previous period
+              <span className="text-green-300">↑ 3</span> more than previous
+              period
             </span>
           }
           footerColor="text-gray-400"
         />
       </div>
-      <div>
-        <RecentTransactions/>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 min-h-[70vh] ">
+        <div className="flex flex-col gap-6">
+          <RecentTransactions />
+        </div>
       </div>
     </div>
   );

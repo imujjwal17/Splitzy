@@ -67,7 +67,7 @@ const Sidebar = () => {
       {/* Footer */}
       <div className="px-5 py-6">
         <div className="flex items-center space-x-2 mb-3  hover:bg-stone-800 py-2 px-2 rounded-2xl">
-          <div className="w-7 h-7 rounded-full bg-gray-300" />
+          <div className="w-7 h-7 rounded-full bg-gray-400" />
           <span className="text-xl">Profile</span>
         </div>
         <Link href="/settings" className="flex items-center space-x-2   hover:bg-stone-800 py-2 px-2 rounded-2xl">
