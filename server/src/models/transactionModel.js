@@ -11,16 +11,19 @@ const transactionSchema = new Schema(
             index: true,
         },
         fromUserId: {
-
+           type: mongoose.Schema.Types.ObjectId,
+           ref: 'User'
         },
         toUserId: {
-
+           type: mongoose.Schema.Types.ObjectId,
+           ref: 'User'
         },
         amount:{
 
         },
         groupId: {
-
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Group'
         },
         status: {
         }, 

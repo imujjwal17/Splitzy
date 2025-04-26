@@ -26,11 +26,14 @@ const groupSchema = new Schema(
             index: true,
         },
         createdBy: {
-
+            type: mongoose.Schema.Types.ObjectId, 
+            ref: 'User'
         },
-        members: {
-            
-        }
+        members:[
+            { 
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User' 
+        }],
     },
     { timestamps: true}
 )

@@ -17,19 +17,28 @@ const expenseSchema = new Schema(
 
         },
         paidBy: {
-
+           type: mongoose.Schema.Types.ObjectId,
+           ref: 'User'
         },
         groupId: {
-
+           type: mongoose.Schema.Types.ObjectId, 
+           ref: 'Group'
         },
-        splitBetween: {
-
-        },
+        splitBetween:[{ 
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User' 
+        }],
         splitType: {
 
         },
         splits: [
-            {}
+            {
+                userId: { 
+                type: mongoose.Schema.Types.ObjectId, 
+                ref: 'User' 
+            },
+            amountOwed: Number
+        }
         ],
     },
     { timestamps: true}
