@@ -4,6 +4,8 @@ import React from "react";
 import Card from "@/components/card";
 import Button from "@/components/button";
 import RecentTransactions from "@/components/recentTransactions";
+import Notification from "@/components/notification";
+import FriendBalances from "@/components/FriendBalances";
 export default function DashboardPage() {
   return (
     <div>
@@ -22,7 +24,7 @@ export default function DashboardPage() {
           title="Total Balance"
           subtitle="Across all friends and groups"
           amount="₹2,500"
-          amountColor="text-transparent bg-gradient-to-r from-purple-400 via-blue-500 to-purple-600 bg-clip-text"
+          amountColor="text-transparent bg-purple-500 bg-clip-text"
           footer={
             <span>
               <span className="text-green-400">↑ 12%</span> from last month
@@ -35,7 +37,7 @@ export default function DashboardPage() {
           title="You will give"
           subtitle="Total amount you have taken from others"
           amount="₹1,200"
-          amountColor="text-transparent bg-gradient-to-r from-red-400 via-red-900 to-yellow-600 bg-clip-text"
+          amountColor="text-transparent bg-red-600 bg-clip-text"
           footer="from 5 months"
           footerColor="text-gray-400"
         />
@@ -44,7 +46,7 @@ export default function DashboardPage() {
           title="You will get"
           subtitle="Total amount you will get "
           amount="₹3,700"
-          amountColor="text-transparent bg-gradient-to-r from-blue-400 to-indigo-600 bg-clip-text"
+          amountColor="text-transparent bg-green-600 bg-clip-text"
           footer="from 3 friends"
           footerColor="text-gray-400"
         />
@@ -65,6 +67,10 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-4 min-h-[70vh] ">
         <div className="flex flex-col gap-6">
           <RecentTransactions />
+        </div>
+        <div className="flex flex-col gap-6">
+          <FriendBalances />
+          <Notification/>
         </div>
       </div>
     </div>
