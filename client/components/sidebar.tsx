@@ -26,7 +26,7 @@ const groupLinks = [
 
 const Sidebar = () => {
   return (
-    <aside className="w-[250px] h-screen bg-[#121217] flex flex-col justify-between text-white">
+    <aside className="w-[250px] bg-[#121217] flex flex-col justify-between text-white h-screen">
       <div>
         {/* Logo Section */}
         <div className="flex items-center px-4 py-6 space-x-1.5">

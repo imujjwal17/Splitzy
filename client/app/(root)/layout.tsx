@@ -9,7 +9,7 @@ export const metadata = {
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex">
+    <div className="flex h-screen">
       <Sidebar />
       <main className="flex-1 bg-[#0A0A0B] text-white p-6 overflow-y-auto">
         {children}
