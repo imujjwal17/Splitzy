@@ -8,7 +8,7 @@ import Notification from "@/components/notification";
 import FriendBalances from "@/components/FriendBalances";
 export default function DashboardPage() {
   return (
-    <div>
+    <div className="container mx-auto p-4">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-4xl font-bold font-rubik">Dashboard</h1>

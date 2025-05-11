@@ -34,7 +34,7 @@ function Friends() {
           </p>
         </div>
         <Button>
-          <UserPlus className="w-4 h-4 mr-2" />
+          <UserPlus className="w-6 h-6 mr-2" />
           Add Friend
         </Button>
       </div>
