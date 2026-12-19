@@ -1,32 +1,63 @@
-import dotenv from 'dotenv';
-import express from 'express';
-import connectDB from './src/db/index.js';
-import authRoutes from './src/routes/authRoutes.js';
+import dotenv from "dotenv";
+import express from "express";
+import cors from "cors";
 
-const app = express();
+import connectDB from "./src/db/index.js";
+
+import authRoutes from "./src/routes/authRoutes.js";
+import friendRoutes from "./src/routes/friendRoutes.js";
+import groupRoutes from "./src/routes/groupRoutes.js";
+
+import { Friendship } from "./src/models/friendshipModel.js";
+import { Group } from "./src/models/groupModel.js";
 
 dotenv.config();
+
+const app = express();
 const PORT = process.env.PORT || 8001;
+
+app.use(
+  cors({
+    origin:
+      process.env.CLIENT_URL || "http://localhost:3000",
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 
-app.use('/api/auth', authRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/friends", friendRoutes);
+app.use("/api/groups", groupRoutes);
 
-app.get('/', (req, res) => {
-  res.status(200).json({ status: 'OK', message: 'Server is running' });
+app.get("/", (req, res) => {
+  res.status(200).json({
+    status: "OK",
+    message: "Splitzy API is running",
+  });
 });
 
-// Database connection and server startup
 const startServer = async () => {
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is missing");
+    }
+
     await connectDB();
-    
+
+    await Friendship.createIndexes();
+    await Group.createIndexes();
+
     app.listen(PORT, () => {
-      console.log(`🚀 Server running on http://localhost:${PORT}`);
-      console.log(`📚 Connected to MongoDB`);
+      console.log(
+        `Server running on http://localhost:${PORT}`
+      );
+      console.log("Connected to MongoDB");
+      console.log("Friends API ready");
+      console.log("Groups API ready");
     });
   } catch (error) {
-    console.error('❌ Failed to start server:', error);
+    console.error("Server startup failed:", error.message);
     process.exit(1);
   }
 };

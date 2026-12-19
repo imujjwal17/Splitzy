@@ -1,82 +1,143 @@
 "use client";
-import React from "react";
-import Image from "next/image";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { AuthUser } from "./AuthGuard";
+
 import {
-  BookUser,
   LayoutDashboard,
-  Clock,
-  NotebookText,
   Users,
-  UserPlus,
-  Settings,
+  Clock,
+  ReceiptText,
+  FolderOpen,
+  Plus,
+  LogOut,
 } from "lucide-react";
 
 const mainLinks = [
-  { name: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-  { name: "Friends", icon: BookUser, href: "/friends" },
-  { name: "Activity", icon: Clock, href: "/activity" },
-  { name: "Ledgers", icon: NotebookText, href: "/ledgers" },
+  {
+    name: "Dashboard",
+    icon: LayoutDashboard,
+    href: "/dashboard",
+  },
+  {
+    name: "Friends",
+    icon: Users,
+    href: "/friends",
+  },
+  {
+    name: "Activity",
+    icon: Clock,
+    href: "/activity",
+  },
+  {
+    name: "Expenses",
+    icon: ReceiptText,
+    href: "/ledgers",
+  },
 ];
 
 const groupLinks = [
-  { name: "My Groups", icon: Users, href: "/groups" },
-  { name: "Create Groups", icon: UserPlus, href: "/create" },
+  {
+    name: "My groups",
+    icon: FolderOpen,
+    href: "/groups",
+  },
+  {
+    name: "Create group",
+    icon: Plus,
+    href: "/create",
+  },
 ];
 
-const Sidebar = () => {
+type SidebarProps = {
+  user: AuthUser;
+  onLogout: () => void;
+};
+
+export default function Sidebar({
+  user,
+  onLogout,
+}: SidebarProps) {
+  const pathname = usePathname();
+
+  const displayName =
+    user.fullname || user.username || "Splitzy User";
+
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((name) => name.charAt(0))
+    .join("")
+    .toUpperCase();
+
+  function renderLinks(links: typeof mainLinks) {
+    return links.map(({ name, icon: Icon, href }) => {
+      const active =
+        pathname === href ||
+        pathname.startsWith(`${href}/`);
+
+      return (
+        <li key={href}>
+          <Link
+            href={href}
+            title={name}
+            aria-label={name}
+            aria-current={active ? "page" : undefined}
+            className={`splitzy-nav-link ${
+              active ? "active" : ""
+            }`}
+          >
+            <Icon size={19} strokeWidth={1.7} />
+            <span>{name}</span>
+          </Link>
+        </li>
+      );
+    });
+  }
+
   return (
-    <aside className="w-[250px] bg-[#121217] flex flex-col justify-between text-white h-screen">
-      <div>
-        {/* Logo Section */}
-        <div className="flex items-center px-4 py-6 space-x-1.5">
-          <Image src="/logo_.png" width={60} height={60} alt="Splitzy Logo" />
-          <h1 className="text-3xl font-semibold bg-gradient-to-r from-[#facc15] to-[#10b981] bg-clip-text text-transparent">
-            Splitzy
-          </h1>
+    <aside className="splitzy-sidebar">
+      <Link href="/dashboard" className="sidebar-brand">
+        splitzy.
+      </Link>
+
+      <nav className="sidebar-navigation">
+        <p className="sidebar-label">Workspace</p>
+
+        <ul>{renderLinks(mainLinks)}</ul>
+
+        <p className="sidebar-label sidebar-group-label">
+          Groups
+        </p>
+
+        <ul>{renderLinks(groupLinks)}</ul>
+      </nav>
+
+      <div className="sidebar-account">
+        <div className="sidebar-profile">
+          <div className="sidebar-avatar">
+            {initials}
+          </div>
+
+          <div className="sidebar-user-info">
+            <p>{displayName}</p>
+            <span>@{user.username}</span>
+          </div>
         </div>
 
-        {/* Navigation */}
-        <div className="px-4 font-rubik">
-          <p className="text-gray-500 mb-2">Main</p>
-          <ul className="space-y-4">
-            {mainLinks.map(({ name, icon: Icon, href }) => (
-              <li key={name}>
-                <Link href={href} className="flex items-center gap-2  hover:text-[#10b981] transition-colors">
-                  <Icon size={18} />
-                  <span>{name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <p className="text-gray-500 mt-6 mb-2">Groups</p>
-          <ul className="space-y-4">
-            {groupLinks.map(({ name, icon: Icon, href }) => (
-              <li key={name}>
-                <Link href={href} className="flex items-center gap-2 hover:text-[#10b981] transition-colors">
-                  <Icon size={18} />
-                  <span>{name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="px-5 py-6">
-        <div className="flex items-center space-x-2 mb-3  hover:bg-stone-800 py-2 px-2 rounded-2xl">
-          <div className="w-7 h-7 rounded-full bg-gray-400" />
-          <span className="text-xl">Profile</span>
-        </div>
-        <Link href="/settings" className="flex items-center space-x-2   hover:bg-stone-800 py-2 px-2 rounded-2xl">
-          <Settings size={25} />
-          <span className="text-xl">Settings</span>
-        </Link>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="splitzy-nav-link sidebar-logout"
+          aria-label="Sign out"
+          title="Sign out"
+        >
+          <LogOut size={19} strokeWidth={1.7} />
+          <span>Sign out</span>
+        </button>
       </div>
     </aside>
   );
-};
-
-export default Sidebar;
+}

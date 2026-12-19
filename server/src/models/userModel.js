@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 
 const userSchema = new Schema(
   {
@@ -33,8 +33,9 @@ const userSchema = new Schema(
     },
     password: {
       type: String,
-      required: [true, "password is required"],
-    },
+      required: [true, "Password is required"],
+      select: false,
+},
     refreshToken: {
       type: String,
     },
