@@ -278,9 +278,10 @@ export default function GroupsPage() {
               const CategoryIcon = theme.icon;
 
               return (
-                <article
+                <Link
+                  href={`/groups/${group._id}`}
                   key={group._id}
-                  className="group-tile border-beam"
+                  className="group-tile group-tile-link border-beam"
                   style={{
                     background: theme.background,
                     color: theme.color,
@@ -346,15 +347,11 @@ export default function GroupsPage() {
                       {group.createdBy?.fullname ||
                         "Unknown user"}
                     </span>
-
-                    <span
-                      className="group-view-pending"
-                      title="Group details coming soon"
-                    >
+                    <span className="group-view-arrow">
                       <ArrowUpRight size={17} />
                     </span>
                   </div>
-                </article>
+                </Link>
               );
             })}
 
