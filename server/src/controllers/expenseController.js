@@ -1,3 +1,4 @@
+﻿import { FinancialError, withFinancialTransaction } from "../utils/financialTransaction.js";
 import { Expense } from "../models/expenseModel.js";
 import { Group } from "../models/groupModel.js";
 
@@ -20,6 +21,12 @@ function populateExpense(query) {
 }
 
 function handleError(res, error) {
+  if (error instanceof FinancialError) {
+    return res.status(error.status).json({
+      message: error.message,
+    });
+  }
+
   if (
     error instanceof SplitValidationError ||
     error.name === "ValidationError" ||
@@ -168,38 +175,41 @@ export async function createExpense(req, res) {
       });
     }
 
-    const group = await findAccessibleGroup(
+    const expense = await withFinancialTransaction({
       groupId,
-      userId
-    );
+      userId,
 
-    if (!group) {
-      return res.status(404).json({
-        message: "Group not found or access denied",
-      });
-    }
+      operation: async ({ session, group }) => {
+        const data = validateExpense(req.body, group);
 
-    const data = validateExpense(req.body, group);
+        const [created] = await Expense.create(
+          [
+            {
+              ...data,
+              groupId: group._id,
+              createdBy: userId,
+              currency: "INR",
+            },
+          ],
+          { session }
+        );
 
-    const expense = await Expense.create({
-      ...data,
-      groupId: group._id,
-      createdBy: userId,
-      currency: "INR",
+        return populateExpense(
+          Expense.findById(created._id).session(session)
+        );
+      },
     });
-
-    const populated = await populateExpense(
-      Expense.findById(expense._id)
-    );
 
     return res.status(201).json({
       message: "Expense created successfully",
-      expense: populated,
+      expense,
     });
+
   } catch (error) {
     return handleError(res, error);
   }
 }
+
 
 // ========================================
 // GET GROUP EXPENSES
@@ -327,54 +337,65 @@ export async function updateExpense(req, res) {
       });
     }
 
-    const expense = await Expense.findOne({
+    const existing = await Expense.findOne({
       _id: id,
       createdBy: userId,
-    });
+    }).select("groupId");
 
-    if (!expense) {
+    if (!existing) {
       return res.status(404).json({
         message: "Expense not found or access denied",
       });
     }
 
-    const group = await findAccessibleGroup(
-      expense.groupId,
-      userId
-    );
+    const expense = await withFinancialTransaction({
+      groupId: existing.groupId,
+      userId,
 
-    if (!group) {
-      return res.status(404).json({
-        message: "Expense not found or access denied",
-      });
-    }
+      operation: async ({ session, group }) => {
+        const record = await Expense.findOne({
+          _id: id,
+          groupId: group._id,
+          createdBy: userId,
+        }).session(session);
 
-    const data = validateExpense(
-      {
-        ...req.body,
-        expenseDate:
-          req.body?.expenseDate ??
-          expense.expenseDate.toISOString(),
+        if (!record) {
+          throw new FinancialError(
+            404,
+            "Expense not found or access denied"
+          );
+        }
+
+        const data = validateExpense(
+          {
+            ...req.body,
+            expenseDate:
+              req.body?.expenseDate ??
+              record.expenseDate.toISOString(),
+          },
+          group
+        );
+
+        record.set(data);
+
+        await record.save({ session });
+
+        return populateExpense(
+          Expense.findById(id).session(session)
+        );
       },
-      group
-    );
-
-    expense.set(data);
-
-    await expense.save();
-
-    const populated = await populateExpense(
-      Expense.findById(id)
-    );
+    });
 
     return res.status(200).json({
       message: "Expense updated successfully",
-      expense: populated,
+      expense,
     });
+
   } catch (error) {
     return handleError(res, error);
   }
 }
+
 
 // ========================================
 // DELETE EXPENSE
@@ -391,47 +412,51 @@ export async function deleteExpense(req, res) {
       });
     }
 
-    const expense = await Expense.findOne({
+    const existing = await Expense.findOne({
       _id: id,
       createdBy: userId,
-    });
+    }).select("groupId");
 
-    if (!expense) {
+    if (!existing) {
       return res.status(404).json({
         message: "Expense not found or access denied",
       });
     }
 
-    const group = await findAccessibleGroup(
-      expense.groupId,
-      userId
-    );
+    await withFinancialTransaction({
+      groupId: existing.groupId,
+      userId,
 
-    if (!group) {
-      return res.status(404).json({
-        message: "Expense not found or access denied",
-      });
-    }
+      operation: async ({ session, group }) => {
+        const deleted = await Expense.findOneAndDelete(
+          {
+            _id: id,
+            groupId: group._id,
+            createdBy: userId,
+          },
+          { session }
+        );
 
-    const deleted = await Expense.findOneAndDelete({
-      _id: id,
-      createdBy: userId,
-      __v: expense.__v,
+        if (!deleted) {
+          throw new FinancialError(
+            404,
+            "Expense not found or access denied"
+          );
+        }
+
+        return deleted._id;
+      },
     });
-
-    if (!deleted) {
-      return res.status(409).json({
-        message: "Expense changed. Refresh and try again.",
-      });
-    }
 
     return res.status(200).json({
       message: "Expense deleted successfully",
     });
+
   } catch (error) {
     return handleError(res, error);
   }
 }
+
 // ========================================
 // GET ALL ACCESSIBLE EXPENSES
 // ========================================
@@ -681,3 +706,4 @@ export async function getAllExpenses(req, res) {
     return handleError(res, error);
   }
 }
+

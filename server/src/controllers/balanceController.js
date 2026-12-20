@@ -1,10 +1,11 @@
+﻿import { Settlement } from "../models/settlementModel.js";
 import { Group } from "../models/groupModel.js";
 import { Expense } from "../models/expenseModel.js";
 import { User } from "../models/userModel.js";
 
 import {
-  calculateGroupSummary,
-} from "../utils/balanceCalculator.js";
+  calculateSettledGroupSummary,
+} from "../utils/settlementCalculator.js";
 
 const publicFields = "_id fullname username avatar";
 
@@ -58,7 +59,7 @@ export async function getGroupBalances(req, res) {
 
     const memberIds = group.members.map(String);
 
-    const [expenses, users] = await Promise.all([
+    const [expenses, users, recordedSettlements] = await Promise.all([
       Expense.find({
         groupId: group._id,
       })
@@ -70,11 +71,19 @@ export async function getGroupBalances(req, res) {
       })
         .select(publicFields)
         .lean(),
+    
+      Settlement.find({
+        groupId: group._id,
+        status: "recorded",
+      })
+        .select("fromUserId toUserId amountPaise status")
+        .lean(),
     ]);
 
-    const summary = calculateGroupSummary({
+    const summary = calculateSettledGroupSummary({
       memberIds,
       expenses,
+      recordedSettlements,
     });
 
     const userMap = new Map(
@@ -117,6 +126,8 @@ export async function getGroupBalances(req, res) {
 
       expenseCount: summary.expenseCount,
       memberCount: memberIds.length,
+      totalSettledPaise: summary.totalSettledPaise,
+      settlementCount: summary.settlementCount,
 
       yourBalance,
       balances,
@@ -157,6 +168,25 @@ export async function getDashboardBalances(req, res) {
       })
       .lean();
 
+    const recordedSettlements = await Settlement.find({
+      groupId: { $in: groupIds },
+      status: "recorded",
+    })
+      .select("groupId fromUserId toUserId amountPaise status")
+      .lean();
+
+    const settlementsByGroup = new Map();
+
+    for (const group of groups) {
+      settlementsByGroup.set(String(group._id), []);
+    }
+
+    for (const settlement of recordedSettlements) {
+      settlementsByGroup
+        .get(String(settlement.groupId))
+        .push(settlement);
+    }
+
     const expensesByGroup = new Map();
 
     for (const group of groups) {
@@ -171,6 +201,9 @@ export async function getDashboardBalances(req, res) {
         .get(String(expense.groupId))
         .push(expense);
     }
+
+    let settlementSentPaise = 0;
+    let settlementReceivedPaise = 0;
 
     let totalBalancePaise = 0;
     let youOwePaise = 0;
@@ -208,9 +241,11 @@ export async function getDashboardBalances(req, res) {
       const groupExpenses =
         expensesByGroup.get(String(group._id));
 
-      const summary = calculateGroupSummary({
+      const summary = calculateSettledGroupSummary({
         memberIds: group.members.map(String),
         expenses: groupExpenses,
+        recordedSettlements:
+          settlementsByGroup.get(String(group._id)) ?? [],
       });
 
       const personal = summary.balances.find(
@@ -220,6 +255,16 @@ export async function getDashboardBalances(req, res) {
       if (!personal) {
         throw new Error("Group membership is inconsistent");
       }
+
+      settlementSentPaise = safeAdd(
+        settlementSentPaise,
+        personal.settlementSentPaise
+      );
+
+      settlementReceivedPaise = safeAdd(
+        settlementReceivedPaise,
+        personal.settlementReceivedPaise
+      );
 
       totalBalancePaise = safeAdd(
         totalBalancePaise,
@@ -381,6 +426,8 @@ export async function getDashboardBalances(req, res) {
       totalSharePaise,
       expenseCount,
       groupCount: groups.length,
+      settlementSentPaise,
+      settlementReceivedPaise,
       groupBalances,
       counterpartyBalances,
       recentExpenses,

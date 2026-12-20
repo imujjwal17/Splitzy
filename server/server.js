@@ -9,6 +9,7 @@ import friendRoutes from "./src/routes/friendRoutes.js";
 import groupRoutes from "./src/routes/groupRoutes.js";
 import expenseRoutes from "./src/routes/expenseRoutes.js";
 import balanceRoutes from "./src/routes/balanceRoutes.js";
+import settlementRoutes from "./src/routes/settlementRoutes.js";
 
 import { Friendship } from "./src/models/friendshipModel.js";
 import { Group } from "./src/models/groupModel.js";
@@ -37,6 +38,7 @@ app.use("/api/friends", friendRoutes);
 app.use("/api/groups", groupRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/balances", balanceRoutes);
+app.use("/api/settlements", settlementRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -68,6 +70,7 @@ async function startServer() {
       console.log("Groups API ready");
       console.log("Expenses API ready");
       console.log("Balances API ready");
+      console.log("Settlements API ready");
     });
   } catch (error) {
     console.error(
@@ -80,3 +83,4 @@ async function startServer() {
 }
 
 startServer();
+
