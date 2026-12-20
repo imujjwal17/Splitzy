@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+﻿import mongoose, { Schema } from "mongoose";
 
 const groupSchema = new Schema(
   {
@@ -35,6 +35,13 @@ const groupSchema = new Schema(
       ref: "User",
       required: true,
       immutable: true,
+    },
+
+    financialVersion: {
+      type: Number,
+      default: 0,
+      min: 0,
+      select: false,
     },
 
     members: {

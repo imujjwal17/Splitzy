@@ -1,9 +1,10 @@
-import express from "express";
+﻿import express from "express";
 
 import authMiddleware from "../middleware/authMiddleware.js";
 
 import {
   createExpense,
+  getAllExpenses,
   getGroupExpenses,
   getExpenseById,
   updateExpense,
@@ -13,6 +14,8 @@ import {
 const router = express.Router();
 
 router.use(authMiddleware);
+
+router.get("/", getAllExpenses);
 
 router.post("/", createExpense);
 

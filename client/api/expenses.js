@@ -44,3 +44,12 @@ export async function deleteExpense(id) {
 
   return response.data;
 }
+
+export async function getAllExpenses(params = {}) {
+  const response = await api.get("/expenses", {
+    headers: authHeaders(),
+    params,
+  });
+
+  return response.data;
+}

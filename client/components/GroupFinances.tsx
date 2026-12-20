@@ -9,6 +9,7 @@ import {
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import ExpenseDrawer from "@/components/ExpenseDrawer";
+import ExpenseDetailsDrawer from "@/components/ExpenseDetailsDrawer";
 import type { Person } from "@/types/dashboard";
 
 import {
@@ -78,6 +79,8 @@ export default function GroupFinances({
 
   const [page, setPage] = useState(1);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedExpenseId, setSelectedExpenseId] =
+    useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -140,6 +143,17 @@ export default function GroupFinances({
 
   return (
     <div className="group-finances">
+      {selectedExpenseId && (
+        <ExpenseDetailsDrawer
+          key={selectedExpenseId}
+          expenseId={selectedExpenseId}
+          onClose={() => setSelectedExpenseId(null)}
+          onSaved={() => {
+            setSelectedExpenseId(null);
+            void loadFinances();
+          }}
+        />
+      )}
       {drawerOpen && data && (
         <ExpenseDrawer
           groupId={groupId}
@@ -450,7 +464,15 @@ export default function GroupFinances({
                       </div>
 
                       <div className="dashboard-record-info">
-                        <h3>{expense.title}</h3>
+                        <h3>
+  <button
+    type="button"
+    className="expense-title-button"
+    onClick={() => setSelectedExpenseId(expense._id)}
+  >
+    {expense.title}
+  </button>
+</h3>
 
                         <p>
                           Paid by{" "}
@@ -516,3 +538,4 @@ export default function GroupFinances({
     </div>
   );
 }
+

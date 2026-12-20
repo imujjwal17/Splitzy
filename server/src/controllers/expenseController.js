@@ -432,3 +432,252 @@ export async function deleteExpense(req, res) {
     return handleError(res, error);
   }
 }
+// ========================================
+// GET ALL ACCESSIBLE EXPENSES
+// ========================================
+
+export async function getAllExpenses(req, res) {
+  try {
+    const userId = req.user.id;
+
+    const {
+      q = "",
+      groupId,
+      splitType,
+      from,
+      to,
+    } = req.query;
+
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 20);
+
+    if (
+      !Number.isSafeInteger(page) ||
+      page < 1 ||
+      page > 10000 ||
+      !Number.isSafeInteger(limit) ||
+      limit < 1 ||
+      limit > 100
+    ) {
+      return res.status(400).json({
+        message: "Invalid pagination parameters",
+      });
+    }
+
+    if (typeof q !== "string" || q.length > 100) {
+      return res.status(400).json({
+        message: "Invalid search query",
+      });
+    }
+
+    const groups = await Group.find({
+      members: userId,
+    }).select("_id name category").lean();
+
+    const groupMap = new Map(
+      groups.map((group) => [
+        String(group._id),
+        group,
+      ])
+    );
+
+    const filter = {
+      groupId: {
+        $in: groups.map((group) => group._id),
+      },
+    };
+
+    if (groupId !== undefined) {
+      if (!validId(groupId)) {
+        return res.status(400).json({
+          message: "Invalid group ID",
+        });
+      }
+
+      const group = groupMap.get(groupId.toLowerCase());
+
+      if (!group) {
+        return res.status(404).json({
+          message: "Group not found or access denied",
+        });
+      }
+
+      filter.groupId = group._id;
+    }
+
+    if (splitType !== undefined) {
+      if (!["equal", "exact", "percentage"].includes(splitType)) {
+        return res.status(400).json({
+          message: "Invalid split method",
+        });
+      }
+
+      filter.splitType = splitType;
+    }
+
+    if (q.trim()) {
+      const escaped = q.trim().replace(
+        /[.*+?^${}()|[\]\\]/g,
+        "\\$&"
+      );
+
+      filter.title = {
+        $regex: escaped,
+        $options: "i",
+      };
+    }
+
+    if (from !== undefined || to !== undefined) {
+      filter.expenseDate = {};
+
+      for (const [value, operator] of [
+        [from, "$gte"],
+        [to, "$lte"],
+      ]) {
+        if (value === undefined) continue;
+
+        if (typeof value !== "string" || !value.trim()) {
+          return res.status(400).json({
+            message: "Invalid date filter",
+          });
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+          return res.status(400).json({
+            message: "Invalid date filter",
+          });
+        }
+
+        filter.expenseDate[operator] = date;
+      }
+
+      if (
+        filter.expenseDate.$gte &&
+        filter.expenseDate.$lte &&
+        filter.expenseDate.$gte > filter.expenseDate.$lte
+      ) {
+        return res.status(400).json({
+          message: "Invalid date range",
+        });
+      }
+    }
+
+    const [expenses, totals] = await Promise.all([
+      populateExpense(
+        Expense.find(filter)
+          .sort({
+            expenseDate: -1,
+            createdAt: -1,
+            _id: -1,
+          })
+          .skip((page - 1) * limit)
+          .limit(limit)
+      ).lean(),
+
+      Expense.aggregate([
+        { $match: filter },
+        {
+          $group: {
+            _id: null,
+            count: { $sum: 1 },
+
+            totalExpensesPaise: {
+              $sum: "$amountPaise",
+            },
+
+            totalPaidPaise: {
+              $sum: {
+                $cond: [
+                  {
+                    $eq: [
+                      { $toString: "$paidBy" },
+                      String(userId),
+                    ],
+                  },
+                  "$amountPaise",
+                  0,
+                ],
+              },
+            },
+
+            totalSharePaise: {
+              $sum: {
+                $reduce: {
+                  input: "$splits",
+                  initialValue: 0,
+                  in: {
+                    $add: [
+                      "$$value",
+                      {
+                        $cond: [
+                          {
+                            $eq: [
+                              { $toString: "$$this.userId" },
+                              String(userId),
+                            ],
+                          },
+                          "$$this.amountPaise",
+                          0,
+                        ],
+                      },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+      ]),
+    ]);
+
+    const summary = totals[0] ?? {
+      count: 0,
+      totalExpensesPaise: 0,
+      totalPaidPaise: 0,
+      totalSharePaise: 0,
+    };
+
+    const records = expenses.map((expense) => {
+      const group = groupMap.get(
+        String(expense.groupId)
+      );
+
+      const yourSharePaise =
+        expense.splits.find(
+          (split) =>
+            String(split.userId?._id ?? split.userId) ===
+            String(userId)
+        )?.amountPaise ?? 0;
+
+      return {
+        ...expense,
+        groupName: group?.name ?? "Unknown group",
+        groupCategory: group?.category ?? "other",
+        yourSharePaise,
+        canEdit:
+          String(expense.createdBy?._id ?? "") ===
+          String(userId),
+      };
+    });
+
+    return res.status(200).json({
+      currency: "INR",
+      expenses: records,
+      groups,
+      count: summary.count,
+      page,
+      limit,
+      totalPages: Math.ceil(summary.count / limit),
+
+      summary: {
+        totalExpensesPaise: summary.totalExpensesPaise,
+        totalPaidPaise: summary.totalPaidPaise,
+        totalSharePaise: summary.totalSharePaise,
+      },
+    });
+  } catch (error) {
+    return handleError(res, error);
+  }
+}

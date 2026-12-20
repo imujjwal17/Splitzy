@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   useEffect,
@@ -17,7 +17,7 @@ import {
 
 import axios from "axios";
 
-import { createExpense } from "@/api/expenses";
+import { createExpense, updateExpense } from "@/api/expenses";
 import { formatMoney } from "@/lib/currency";
 
 import {
@@ -29,8 +29,10 @@ import {
 } from "@/lib/expenseCalculator";
 
 import type { Person } from "@/types/dashboard";
+import type { GroupExpense } from "@/types/expenses";
 
 interface Props {
+  initialExpense?: GroupExpense;
   groupId: string;
   groupName: string;
   members: Person[];
@@ -39,8 +41,8 @@ interface Props {
   onSaved: () => void;
 }
 
-function today() {
-  const date = new Date();
+function today(value?: string) {
+  const date = value ? new Date(value) : new Date();
 
   return [
     date.getFullYear(),
@@ -59,7 +61,16 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+function splitUserId(
+  value: GroupExpense["splits"][number]["userId"]
+) {
+  return typeof value === "string"
+    ? value
+    : value?._id ?? "";
+}
+
 export default function ExpenseDrawer({
+  initialExpense,
   groupId,
   groupName,
   members,
@@ -70,24 +81,60 @@ export default function ExpenseDrawer({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const savingRef = useRef(false);
 
-  const [title, setTitle] = useState("");
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-  const [date, setDate] = useState(today);
-  const [paidBy, setPaidBy] = useState(userId);
+  const [title, setTitle] = useState(
+    initialExpense?.title ?? ""
+  );
+
+  const [amount, setAmount] = useState(
+    initialExpense
+      ? (initialExpense.amountPaise / 100).toFixed(2)
+      : ""
+  );
+
+  const [description, setDescription] = useState(
+    initialExpense?.description ?? ""
+  );
+
+  const [date, setDate] = useState(
+    () => today(initialExpense?.expenseDate)
+  );
+
+  const [paidBy, setPaidBy] = useState(
+    initialExpense?.paidBy?._id ?? userId
+  );
 
   const [splitType, setSplitType] =
-    useState<SplitType>("equal");
+    useState<SplitType>(
+      initialExpense?.splitType ?? "equal"
+    );
 
   const [selected, setSelected] = useState<string[]>(
-    members.map((member) => member._id)
+    initialExpense
+      ? initialExpense.splits.map(
+          (split) => splitUserId(split.userId)
+        )
+      : members.map((member) => member._id)
   );
 
   const [exactValues, setExactValues] =
-    useState<Record<string, string>>({});
+    useState<Record<string, string>>(
+      Object.fromEntries(
+        (initialExpense?.splits ?? []).map((split) => [
+          splitUserId(split.userId),
+          (split.amountPaise / 100).toFixed(2),
+        ])
+      )
+    );
 
   const [percentValues, setPercentValues] =
-    useState<Record<string, string>>({});
+    useState<Record<string, string>>(
+      Object.fromEntries(
+        (initialExpense?.splits ?? []).map((split) => [
+          splitUserId(split.userId),
+          ((split.percentageBps ?? 0) / 100).toFixed(2),
+        ])
+      )
+    );
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -106,9 +153,9 @@ export default function ExpenseDrawer({
     };
   }, []);
 
-  const participants = members.filter((member) =>
-    selected.includes(member._id)
-  );
+  const participants = selected
+    .map((id) => members.find((member) => member._id === id))
+    .filter((member): member is Person => member !== undefined);
 
   const total = parseMoney(amount);
 
@@ -228,7 +275,11 @@ export default function ExpenseDrawer({
         })),
       };
 
-      await createExpense(payload);
+      if (initialExpense) {
+        await updateExpense(initialExpense._id, payload);
+      } else {
+        await createExpense(payload);
+      }
     } catch (err) {
       if (
         axios.isAxiosError(err) &&
@@ -279,9 +330,7 @@ export default function ExpenseDrawer({
             </div>
 
             <div>
-              <h2 id="expense-drawer-title">
-                Add expense
-              </h2>
+              <h2 id="expense-drawer-title">{initialExpense ? "Edit expense" : "Add expense"}</h2>
 
               <p>{groupName}</p>
             </div>
@@ -626,7 +675,7 @@ export default function ExpenseDrawer({
                 Saving...
               </>
             ) : (
-              "Save expense"
+              initialExpense ? "Save changes" : "Save expense"
             )}
           </button>
         </footer>

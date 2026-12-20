@@ -1,4 +1,4 @@
-import dotenv from "dotenv";
+﻿import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 
@@ -13,6 +13,7 @@ import balanceRoutes from "./src/routes/balanceRoutes.js";
 import { Friendship } from "./src/models/friendshipModel.js";
 import { Group } from "./src/models/groupModel.js";
 import { Expense } from "./src/models/expenseModel.js";
+import { Settlement } from "./src/models/settlementModel.js";
 
 dotenv.config();
 
@@ -55,6 +56,7 @@ async function startServer() {
     await Friendship.createIndexes();
     await Group.createIndexes();
     await Expense.createIndexes();
+    await Settlement.createIndexes();
 
     app.listen(PORT, () => {
       console.log(
