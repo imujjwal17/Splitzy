@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   useCallback,
@@ -22,6 +22,7 @@ import {
 
 import RecentTransactions from "@/components/recentTransactions";
 import FriendBalances from "@/components/FriendBalances";
+import QuickExpense from "@/components/QuickExpense";
 
 import { getDashboardBalances } from "@/api/balances";
 
@@ -40,6 +41,7 @@ export default function DashboardPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [expenseOpen, setExpenseOpen] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -119,6 +121,15 @@ export default function DashboardPage() {
 
   return (
     <div className="splitzy-dashboard">
+      {expenseOpen && (
+        <QuickExpense
+          onClose={() => setExpenseOpen(false)}
+          onSaved={() => {
+            setExpenseOpen(false);
+            void loadDashboard();
+          }}
+        />
+      )}
       <header className="dashboard-header">
         <h1>Overview</h1>
 
@@ -142,8 +153,7 @@ export default function DashboardPage() {
           <button
             type="button"
             className="dashboard-primary-button"
-            disabled
-            title="Expense form is coming soon"
+            onClick={() => setExpenseOpen(true)}
           >
             <Plus size={18} />
             Add expense
