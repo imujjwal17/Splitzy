@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import {
   useCallback,
@@ -8,6 +8,8 @@ import {
 
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import ExpenseDrawer from "@/components/ExpenseDrawer";
+import type { Person } from "@/types/dashboard";
 
 import {
   Wallet,
@@ -75,6 +77,7 @@ export default function GroupFinances({
     useState<GroupExpense[]>([]);
 
   const [page, setPage] = useState(1);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -113,6 +116,20 @@ export default function GroupFinances({
     void loadFinances();
   }, [loadFinances, memberCount]);
 
+  const members = (data?.balances ?? [])
+    .map((balance) => balance.user)
+    .filter((user): user is Person => user !== null);
+
+  function handleExpenseSaved() {
+    setDrawerOpen(false);
+
+    if (page !== 1) {
+      setPage(1);
+    } else {
+      void loadFinances();
+    }
+  }
+
   const yourBalance =
     data?.yourBalance?.netBalancePaise ?? 0;
 
@@ -123,6 +140,16 @@ export default function GroupFinances({
 
   return (
     <div className="group-finances">
+      {drawerOpen && data && (
+        <ExpenseDrawer
+          groupId={groupId}
+          groupName={data.groupName}
+          members={members}
+          userId={userId}
+          onClose={() => setDrawerOpen(false)}
+          onSaved={handleExpenseSaved}
+        />
+      )}
       <div className="group-finance-toolbar">
         <h2>Group finances</h2>
 
@@ -376,8 +403,7 @@ export default function GroupFinances({
 
               <button
                 className="group-secondary-button"
-                disabled
-                title="Expense form is coming next"
+                disabled={loading || members.length === 0 || members.length !== memberCount} onClick={() => setDrawerOpen(true)}
               >
                 <Plus size={16} />
                 Add expense
