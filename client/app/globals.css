@@ -3029,3 +3029,467 @@ textarea.create-group-input {
     transform: none;
   }
 }
+/* ========================================
+   SPLITZY - LIVE DASHBOARD
+======================================== */
+
+.dashboard-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-refresh-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid #dce1d3;
+  border-radius: 12px;
+  background: #ffffff80;
+  color: #3e4a22;
+  cursor: pointer;
+  transition:
+    background 180ms ease,
+    transform 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.dashboard-refresh-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.dashboard-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.dashboard-count {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #e1e8d7;
+  color: #3e4a22;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dashboard-record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dashboard-record-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 12px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: #faf8f380;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    transform 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.dashboard-record-icon,
+.dashboard-person-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #e1e8d7;
+  color: #3e4a22;
+}
+
+.dashboard-person-avatar {
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.dashboard-record-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dashboard-record-info h3 {
+  margin: 0 0 4px;
+  color: #29321d;
+  font-size: 13px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-record-info p,
+.dashboard-record-info span {
+  display: block;
+  margin: 0;
+  color: #68745b;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-record-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dashboard-record-amount strong {
+  font-size: 13px;
+  font-weight: 800;
+  color: #29321d;
+}
+
+.dashboard-record-amount span {
+  display: block;
+  color: #68745b;
+  font-size: 10px;
+}
+
+.dashboard-record-arrow {
+  flex-shrink: 0;
+  color: #68745b;
+}
+
+.dashboard-debt strong {
+  color: #8b5e3c;
+}
+
+.dashboard-credit strong {
+  color: #3e4a22;
+}
+
+.dashboard-panel > .dashboard-text-link {
+  display: inline-flex;
+  margin-top: 20px;
+}
+
+.overview-amount {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(21px, 2.1vw, 32px);
+  overflow-wrap: anywhere;
+  letter-spacing: -0.8px;
+}
+
+.dashboard-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 220px;
+  color: #68745b;
+  font-size: 13px;
+}
+
+.dashboard-skeleton {
+  display: block;
+  width: 75%;
+  height: 32px;
+  border-radius: 8px;
+  background: currentColor;
+  opacity: 0.1;
+  animation: dashboard-pulse 1.4s ease-in-out infinite;
+}
+
+.dashboard-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  padding: 16px;
+  border: 1px solid #dec9b6;
+  border-radius: 14px;
+  background: #f0e2d2;
+  color: #765238;
+  font-size: 13px;
+}
+
+.dashboard-error > div {
+  flex: 1;
+}
+
+.dashboard-error p {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.dashboard-error button {
+  padding: 8px 14px;
+  border: 1px solid #cdb69e;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.dashboard-spin {
+  animation: dashboard-rotate 900ms linear infinite;
+}
+
+@keyframes dashboard-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes dashboard-pulse {
+  0%, 100% {
+    opacity: 0.08;
+  }
+
+  50% {
+    opacity: 0.18;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-refresh-button:hover:not(:disabled) {
+    background: #e1e8d7;
+  }
+
+  a.dashboard-record-row:hover {
+    background: #edf0e6;
+    border-color: #dce1d3;
+    transform: translateY(-1px);
+  }
+}
+
+.dashboard-refresh-button:active:not(:disabled),
+a.dashboard-record-row:active {
+  transform: scale(0.97);
+}
+
+.dashboard-refresh-button:focus-visible,
+.dashboard-record-row:focus-visible {
+  outline: 2px solid #3e4a22;
+  outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+  .dashboard-record-row {
+    gap: 8px;
+    padding: 12px 8px;
+    flex-wrap: wrap;
+  }
+
+  .dashboard-record-icon,
+  .dashboard-person-avatar {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard-record-amount {
+    max-width: 100%;
+    margin-left: auto;
+  }
+
+  .dashboard-record-arrow {
+    display: none;
+  }
+
+  .overview-amount {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+
+  .dashboard-header-actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-spin,
+  .dashboard-skeleton {
+    animation: none;
+  }
+
+  .dashboard-record-row,
+  .dashboard-refresh-button {
+    transition: none;
+    transform: none !important;
+  }
+}
+/* ========================================
+   SPLITZY - GROUP FINANCES
+======================================== */
+
+.group-finances {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 24px 0;
+  min-width: 0;
+}
+
+.group-finance-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.group-finance-toolbar h2 {
+  font-family: var(--font-playfair), serif;
+  font-size: 25px;
+  color: #29321d;
+  margin: 0;
+}
+
+.group-finances .group-detail-stats {
+  margin: 0;
+}
+
+.group-finance-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.group-finance-grid > * {
+  min-width: 0;
+}
+
+.group-members-only {
+  grid-template-columns: 1fr;
+}
+
+.group-settlement-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group-settlement-card {
+  padding: 20px 12px;
+  border: 1px solid #dce1d3;
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    #e8d9c140,
+    #e1e8d780
+  );
+}
+
+.group-settlement-flow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr)
+    auto
+    minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.group-settlement-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  text-align: center;
+}
+
+.group-settlement-person span {
+  font-size: 12px;
+  color: #29321d;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.group-settlement-person:first-child
+.dashboard-person-avatar {
+  background: #e8d9c1;
+  color: #8b5e3c;
+}
+
+.group-settlement-value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: #3e4a22;
+}
+
+.group-settlement-value strong {
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-settlement-card > p {
+  margin: 18px 0 0;
+  color: #68745b;
+  font-size: 11px;
+  text-align: center;
+}
+
+.group-finances .dashboard-record-info h3 {
+  font-size: 14px;
+}
+
+.group-finances .dashboard-record-info p,
+.group-finances .dashboard-record-info span,
+.group-finances .dashboard-record-amount span {
+  font-size: 11px;
+}
+
+.group-expense-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.group-expense-pagination > span {
+  color: #68745b;
+  font-size: 12px;
+}
+
+.group-detail-stat strong {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1000px) {
+  .group-finance-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .group-finances {
+    gap: 16px;
+  }
+
+  .group-settlement-flow {
+    gap: 6px;
+  }
+
+  .group-settlement-value strong {
+    font-size: 13px;
+  }
+
+  .group-settlement-person span {
+    font-size: 11px;
+  }
+}

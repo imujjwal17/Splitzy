@@ -1,65 +1,184 @@
 "use client";
 
 import {
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
+
+import { useRouter } from "next/navigation";
+import axios from "axios";
+
+import {
   Wallet,
   ArrowUpRight,
   ArrowDownLeft,
   ReceiptText,
   Plus,
+  RefreshCw,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 
 import RecentTransactions from "@/components/recentTransactions";
 import FriendBalances from "@/components/FriendBalances";
 
-const overview = [
-  {
-    title: "Total balance",
-    amount: "—",
-    icon: Wallet,
-    background: "#E1E8D7",
-    color: "#3E4A22",
-  },
-  {
-    title: "You owe",
-    amount: "—",
-    icon: ArrowUpRight,
-    background: "#F0E2D2",
-    color: "#8B5E3C",
-  },
-  {
-    title: "You're owed",
-    amount: "—",
-    icon: ArrowDownLeft,
-    background: "#E9EDE2",
-    color: "#3E4A22",
-  },
-  {
-    title: "Expenses",
-    amount: "—",
-    icon: ReceiptText,
-    background: "#F4EFE5",
-    color: "#75654D",
-  },
-];
+import { getDashboardBalances } from "@/api/balances";
+
+import {
+  formatMoney,
+  formatSignedMoney,
+} from "@/lib/currency";
+
+import type { DashboardData } from "@/types/dashboard";
 
 export default function DashboardPage() {
+  const router = useRouter();
+
+  const [data, setData] =
+    useState<DashboardData | null>(null);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await getDashboardBalances();
+
+      setData(result);
+    } catch (err) {
+      if (
+        axios.isAxiosError(err) &&
+        err.response?.status === 401
+      ) {
+        localStorage.removeItem("splitzy_token");
+        setData(null);
+        router.replace("/login");
+        return;
+      }
+
+      setError("Unable to load your dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  }, [router]);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  const overview = [
+    {
+      title: "Total balance",
+      amount: data
+        ? formatSignedMoney(data.totalBalancePaise)
+        : "\u2014",
+      icon: Wallet,
+      background: "#E1E8D7",
+      color: "#3E4A22",
+      description: data
+        ? `Across ${data.groupCount} ${
+            data.groupCount === 1 ? "group" : "groups"
+          }`
+        : "Net balance",
+    },
+    {
+      title: "You owe",
+      amount: data
+        ? formatMoney(data.youOwePaise)
+        : "\u2014",
+      icon: ArrowUpRight,
+      background: "#F0E2D2",
+      color: "#8B5E3C",
+      description: "Outstanding payments",
+    },
+    {
+      title: "You're owed",
+      amount: data
+        ? formatMoney(data.youAreOwedPaise)
+        : "\u2014",
+      icon: ArrowDownLeft,
+      background: "#E9EDE2",
+      color: "#3E4A22",
+      description: "To receive",
+    },
+    {
+      title: "Expenses",
+      amount: data
+        ? data.expenseCount.toLocaleString("en-IN")
+        : "\u2014",
+      icon: ReceiptText,
+      background: "#F4EFE5",
+      color: "#75654D",
+      description: "Expenses involving you",
+    },
+  ];
+
   return (
     <div className="splitzy-dashboard">
       <header className="dashboard-header">
         <h1>Overview</h1>
 
-        <button
-          type="button"
-          className="dashboard-primary-button"
-          disabled
-          title="Expense management is coming soon"
-        >
-          <Plus size={18} />
-          Add expense
-        </button>
+        <div className="dashboard-header-actions">
+          <button
+            type="button"
+            className="dashboard-refresh-button"
+            onClick={loadDashboard}
+            disabled={loading}
+            title="Refresh dashboard"
+            aria-label="Refresh dashboard"
+          >
+            <RefreshCw
+              size={18}
+              className={
+                loading ? "dashboard-spin" : ""
+              }
+            />
+          </button>
+
+          <button
+            type="button"
+            className="dashboard-primary-button"
+            disabled
+            title="Expense form is coming soon"
+          >
+            <Plus size={18} />
+            Add expense
+          </button>
+        </div>
       </header>
 
-      <div className="dashboard-overview">
+      {error && (
+        <div className="dashboard-error" role="alert">
+          <AlertCircle size={20} />
+
+          <div>
+            <strong>{error}</strong>
+
+            <p>
+              {data
+                ? "Showing your last loaded balances."
+                : "Check your connection and try again."}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={loadDashboard}
+            disabled={loading}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div
+        className="dashboard-overview"
+        aria-busy={loading}
+      >
         {overview.map((item) => {
           const Icon = item.icon;
 
@@ -78,19 +197,41 @@ export default function DashboardPage() {
               </div>
 
               <div className="overview-amount">
-                {item.amount}
+                {loading && !data ? (
+                  <span className="dashboard-skeleton" />
+                ) : (
+                  item.amount
+                )}
               </div>
 
-              <p>Not available yet</p>
+              <p>{item.description}</p>
             </article>
           );
         })}
       </div>
 
-      <div className="dashboard-panels">
-        <RecentTransactions />
-        <FriendBalances />
-      </div>
+      {loading && !data ? (
+        <div
+          className="dashboard-loading"
+          role="status"
+        >
+          <Loader2
+            size={24}
+            className="dashboard-spin"
+          />
+          Loading your expenses...
+        </div>
+      ) : data ? (
+        <div className="dashboard-panels">
+          <RecentTransactions
+            expenses={data.recentExpenses}
+          />
+
+          <FriendBalances
+            balances={data.counterpartyBalances}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

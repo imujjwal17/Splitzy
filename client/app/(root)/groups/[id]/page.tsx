@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
-
+import GroupFinances from "@/components/GroupFinances";
 import {
   ArrowLeft,
   Plane,
@@ -15,10 +15,6 @@ import {
   Shapes,
   Pencil,
   UserPlus,
-  Wallet,
-  ArrowUpDown,
-  ReceiptText,
-  Plus,
   Loader2,
   X,
 } from "lucide-react";
@@ -400,27 +396,14 @@ export default function GroupDetailsPage() {
         </form>
       )}
 
-      <div className="group-detail-stats">
-        <div className="group-detail-stat border-beam">
-          <div>
-            <span>Total expenses</span>
-            <Wallet size={21} />
-          </div>
-          <strong>—</strong>
-          <p>Not available yet</p>
-        </div>
+      <GroupFinances
+        key={group._id}
+        groupId={group._id}
+        userId={userId}
+        memberCount={group.members.length}
+      />
 
-        <div className="group-detail-stat sand border-beam">
-          <div>
-            <span>Your balance</span>
-            <ArrowUpDown size={21} />
-          </div>
-          <strong>—</strong>
-          <p>Not available yet</p>
-        </div>
-      </div>
-
-      <div className="group-detail-grid">
+      <div className="group-detail-grid group-members-only">
         <section className="group-detail-panel border-beam">
           <div className="group-panel-heading">
             <h2>Members</h2>
@@ -575,29 +558,6 @@ export default function GroupDetailsPage() {
           )}
         </section>
 
-        <section className="group-detail-panel border-beam">
-          <div className="group-panel-heading">
-            <h2>Expenses</h2>
-
-            <button
-              className="group-secondary-button"
-              disabled
-              title="Expense management is coming next"
-            >
-              <Plus size={16} />
-              Add expense
-            </button>
-          </div>
-
-          <div className="group-expenses-empty">
-            <div className="group-expenses-icon">
-              <ReceiptText size={30} />
-            </div>
-
-            <h3>Nothing to split yet.</h3>
-            <p>Expense management is coming next.</p>
-          </div>
-        </section>
       </div>
     </div>
   );
