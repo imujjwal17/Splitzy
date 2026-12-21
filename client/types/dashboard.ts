@@ -42,7 +42,10 @@ export interface DashboardData {
   totalSharePaise: number;
   expenseCount: number;
   groupCount: number;
+  settlementSentPaise: number;
+  settlementReceivedPaise: number;
   groupBalances: GroupBalance[];
   counterpartyBalances: CounterpartyBalance[];
   recentExpenses: RecentExpense[];
 }
+

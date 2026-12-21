@@ -5,6 +5,8 @@ export interface MemberBalance {
   totalPaidPaise: number;
   totalSharePaise: number;
   netBalancePaise: number;
+  settlementSentPaise: number;
+  settlementReceivedPaise: number;
   user: Person | null;
 }
 
@@ -23,6 +25,8 @@ export interface GroupFinancialData {
   totalExpensesPaise: number;
   expenseCount: number;
   memberCount: number;
+  totalSettledPaise: number;
+  settlementCount: number;
   yourBalance: MemberBalance;
   balances: MemberBalance[];
   settlements: SuggestedSettlement[];
@@ -46,3 +50,4 @@ export interface GroupExpense {
   splits: ExpenseSplit[];
   expenseDate: string;
 }
+

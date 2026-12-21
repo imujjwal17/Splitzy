@@ -9,6 +9,9 @@ import {
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import ExpenseDrawer from "@/components/ExpenseDrawer";
+import SettlementDrawer from "@/components/SettlementDrawer";
+import SettlementHistory from "@/components/SettlementHistory";
+import type { SuggestedSettlement } from "@/types/expenses";
 import ExpenseDetailsDrawer from "@/components/ExpenseDetailsDrawer";
 import type { Person } from "@/types/dashboard";
 
@@ -78,6 +81,12 @@ export default function GroupFinances({
     useState<GroupExpense[]>([]);
 
   const [page, setPage] = useState(1);
+
+  const [selectedSettlement, setSelectedSettlement] =
+    useState<SuggestedSettlement | null>(null);
+
+  const [settlementRevision, setSettlementRevision] =
+    useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedExpenseId, setSelectedExpenseId] =
     useState<string | null>(null);
@@ -119,6 +128,16 @@ export default function GroupFinances({
     void loadFinances();
   }, [loadFinances, memberCount]);
 
+  function refreshSettlements() {
+    setSettlementRevision((value) => value + 1);
+    void loadFinances();
+  }
+
+  function handleSettlementSaved() {
+    setSelectedSettlement(null);
+    refreshSettlements();
+  }
+
   const members = (data?.balances ?? [])
     .map((balance) => balance.user)
     .filter((user): user is Person => user !== null);
@@ -143,6 +162,15 @@ export default function GroupFinances({
 
   return (
     <div className="group-finances">
+      {selectedSettlement && data && (
+        <SettlementDrawer
+          groupId={groupId}
+          groupName={data.groupName}
+          settlement={selectedSettlement}
+          onClose={() => setSelectedSettlement(null)}
+          onSaved={handleSettlementSaved}
+        />
+      )}
       {selectedExpenseId && (
         <ExpenseDetailsDrawer
           key={selectedExpenseId}
@@ -170,7 +198,7 @@ export default function GroupFinances({
         <button
           type="button"
           className="dashboard-refresh-button"
-          onClick={loadFinances}
+          onClick={refreshSettlements}
           disabled={loading}
           aria-label="Refresh group finances"
           title="Refresh finances"
@@ -194,7 +222,7 @@ export default function GroupFinances({
           </div>
 
           <button
-            onClick={loadFinances}
+            onClick={refreshSettlements}
             disabled={loading}
           >
             Retry
@@ -304,6 +332,24 @@ export default function GroupFinances({
                             balance.totalSharePaise
                           )}
                         </p>
+
+                        {balance.settlementSentPaise > 0 && (
+                          <p className="member-settlement-label">
+                            Settled out{" "}
+                            {formatMoney(
+                              balance.settlementSentPaise
+                            )}
+                          </p>
+                        )}
+
+                        {balance.settlementReceivedPaise > 0 && (
+                          <p className="member-settlement-label">
+                            Received{" "}
+                            {formatMoney(
+                              balance.settlementReceivedPaise
+                            )}
+                          </p>
+                        )}
                       </div>
 
                       <div
@@ -398,15 +444,37 @@ export default function GroupFinances({
                         </div>
                       </div>
 
-                      <p>
-                        Suggested payment - not yet recorded
-                      </p>
+                      <p>Suggested payment - not yet recorded</p>
+
+                      {settlement.fromUserId === userId && (
+                        <button
+                          type="button"
+                          className="group-record-settlement"
+                          disabled={loading || Boolean(error)}
+                          onClick={() =>
+                            setSelectedSettlement(settlement)
+                          }
+                        >
+                          Record settlement
+                          <ArrowRight size={16} />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
               )}
             </section>
           </div>
+
+          <SettlementHistory
+            key={groupId}
+            groupId={groupId}
+            userId={userId}
+            totalSettledPaise={data.totalSettledPaise}
+            settlementCount={data.settlementCount}
+            revision={settlementRevision}
+            onChanged={refreshSettlements}
+          />
 
           <section
             className="group-detail-panel border-beam"
@@ -538,4 +606,6 @@ export default function GroupFinances({
     </div>
   );
 }
+
+
 
