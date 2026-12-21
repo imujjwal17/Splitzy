@@ -1,4 +1,5 @@
-﻿import dotenv from "dotenv";
+﻿import activityRoutes from "./src/routes/activityRoutes.js";
+import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 
@@ -40,6 +41,7 @@ app.use("/api/groups", groupRoutes);
 app.use("/api/expenses", expenseRoutes);
 app.use("/api/balances", balanceRoutes);
 app.use("/api/settlements", settlementRoutes);
+app.use("/api/activity", activityRoutes);
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -87,5 +89,6 @@ async function startServer() {
 }
 
 startServer();
+
 
 
