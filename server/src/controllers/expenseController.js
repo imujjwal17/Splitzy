@@ -1,4 +1,5 @@
-﻿import { FinancialError, withFinancialTransaction } from "../utils/financialTransaction.js";
+﻿import { recordActivity } from "../utils/recordActivity.js";
+import { FinancialError, withFinancialTransaction } from "../utils/financialTransaction.js";
 import { Expense } from "../models/expenseModel.js";
 import { Group } from "../models/groupModel.js";
 
@@ -194,6 +195,21 @@ export async function createExpense(req, res) {
           { session }
         );
 
+        await recordActivity(
+          {
+            actor: userId,
+            group: group._id,
+            audience: group.members,
+            actionType: "expense_added",
+            entityId: created._id,
+            entityTitle: created.title,
+            groupName: group.name,
+            amountPaise: created.amountPaise,
+            targetUsers: [created.paidBy],
+          },
+          { session }
+        );
+
         return populateExpense(
           Expense.findById(created._id).session(session)
         );
@@ -380,6 +396,21 @@ export async function updateExpense(req, res) {
 
         await record.save({ session });
 
+        await recordActivity(
+          {
+            actor: userId,
+            group: group._id,
+            audience: group.members,
+            actionType: "expense_edited",
+            entityId: record._id,
+            entityTitle: record.title,
+            groupName: group.name,
+            amountPaise: record.amountPaise,
+            targetUsers: [record.paidBy],
+          },
+          { session }
+        );
+
         return populateExpense(
           Expense.findById(id).session(session)
         );
@@ -443,6 +474,21 @@ export async function deleteExpense(req, res) {
             "Expense not found or access denied"
           );
         }
+
+        await recordActivity(
+          {
+            actor: userId,
+            group: group._id,
+            audience: group.members,
+            actionType: "expense_deleted",
+            entityId: deleted._id,
+            entityTitle: deleted.title,
+            groupName: group.name,
+            amountPaise: deleted.amountPaise,
+            targetUsers: [deleted.paidBy],
+          },
+          { session }
+        );
 
         return deleted._id;
       },
@@ -706,4 +752,5 @@ export async function getAllExpenses(req, res) {
     return handleError(res, error);
   }
 }
+
 

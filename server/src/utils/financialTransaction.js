@@ -34,7 +34,7 @@ export async function withFinancialTransaction({
             session,
             timestamps: false,
           }
-        ).select("_id members");
+        ).select("_id members name");
 
         if (!group) {
           throw new FinancialError(
@@ -60,3 +60,4 @@ export async function withFinancialTransaction({
     await session.endSession();
   }
 }
+

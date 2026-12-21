@@ -15,6 +15,7 @@ import { Friendship } from "./src/models/friendshipModel.js";
 import { Group } from "./src/models/groupModel.js";
 import { Expense } from "./src/models/expenseModel.js";
 import { Settlement } from "./src/models/settlementModel.js";
+import { Activity } from "./src/models/activityModel.js";
 
 dotenv.config();
 
@@ -59,6 +60,8 @@ async function startServer() {
     await Group.createIndexes();
     await Expense.createIndexes();
     await Settlement.createIndexes();
+    await Activity.createCollection();
+    await Activity.createIndexes();
 
     app.listen(PORT, () => {
       console.log(
@@ -71,6 +74,7 @@ async function startServer() {
       console.log("Expenses API ready");
       console.log("Balances API ready");
       console.log("Settlements API ready");
+      console.log("Activity logging ready");
     });
   } catch (error) {
     console.error(
@@ -83,4 +87,5 @@ async function startServer() {
 }
 
 startServer();
+
 

@@ -1,4 +1,5 @@
-﻿import { Settlement } from "../models/settlementModel.js";
+﻿import { recordActivity } from "../utils/recordActivity.js";
+import { Settlement } from "../models/settlementModel.js";
 import { Expense } from "../models/expenseModel.js";
 import { Group } from "../models/groupModel.js";
 
@@ -243,6 +244,21 @@ export async function createSettlement(req, res) {
           { session }
         );
 
+        await recordActivity(
+          {
+            actor: userId,
+            group: group._id,
+            audience: group.members,
+            actionType: "payment_settled",
+            entityId: settlement._id,
+            entityTitle: "Settlement",
+            groupName: group.name,
+            amountPaise: settlement.amountPaise,
+            targetUsers: [settlement.toUserId],
+          },
+          { session }
+        );
+
         return {
           settlement,
           replayed: false,
@@ -393,6 +409,21 @@ export async function reverseSettlement(req, res) {
 
         await record.save({ session });
 
+        await recordActivity(
+          {
+            actor: userId,
+            group: group._id,
+            audience: group.members,
+            actionType: "payment_reversed",
+            entityId: record._id,
+            entityTitle: "Settlement",
+            groupName: group.name,
+            amountPaise: record.amountPaise,
+            targetUsers: [record.toUserId],
+          },
+          { session }
+        );
+
         return record;
       },
     });
@@ -409,3 +440,4 @@ export async function reverseSettlement(req, res) {
     return handleError(res, error);
   }
 }
+
