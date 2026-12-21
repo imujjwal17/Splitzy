@@ -1,3 +1,6 @@
+﻿import { recordActivity } from "../utils/recordActivity.js";
+import { withActivityTransaction } from "../utils/activityTransaction.js";
+
 import mongoose from "mongoose";
 import { User } from "../models/userModel.js";
 import { Friendship } from "../models/friendshipModel.js";
@@ -138,11 +141,31 @@ export const sendFriendRequest = async (req, res) => {
       });
     }
 
-    const friendship = await Friendship.create({
-      requester: requesterId,
-      recipient: normalizedRecipientId,
-      pairKey,
-      status: "pending",
+    const friendship = await withActivityTransaction(async (session) => {
+      const [created] = await Friendship.create(
+        [
+          {
+            requester: requesterId,
+            recipient: normalizedRecipientId,
+            pairKey,
+            status: "pending",
+          },
+        ],
+        { session }
+      );
+
+      await recordActivity(
+        {
+          actor: requesterId,
+          audience: [requesterId, normalizedRecipientId],
+          actionType: "friend_request_sent",
+          entityId: created._id,
+          targetUsers: [normalizedRecipientId],
+        },
+        { session }
+      );
+
+      return created;
     });
 
     return res.status(201).json({
@@ -238,23 +261,44 @@ const respondToRequest = async (req, res, status) => {
       });
     }
 
-    const friendship = await Friendship.findOneAndUpdate(
-      {
-        _id: id,
-        recipient: req.user.id,
-        status: "pending",
-      },
-      {
-        $set: {
-          status,
-          respondedAt: new Date(),
+    const friendship = await withActivityTransaction(async (session) => {
+      const record = await Friendship.findOneAndUpdate(
+        {
+          _id: id,
+          recipient: req.user.id,
+          status: "pending",
         },
-      },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+        {
+          $set: {
+            status,
+            respondedAt: new Date(),
+          },
+        },
+        {
+          new: true,
+          runValidators: true,
+          session,
+        }
+      );
+
+      if (!record) return null;
+
+      await recordActivity(
+        {
+          actor: req.user.id,
+          audience: [record.requester, record.recipient],
+          actionType:
+            status === "accepted"
+              ? "friend_request_accepted"
+              : "friend_request_declined",
+          entityId: record._id,
+          targetUsers: [record.requester],
+        },
+        { session }
+      );
+
+      return record;
+    });
 
     if (!friendship) {
       return res.status(404).json({
@@ -288,10 +332,30 @@ export const cancelFriendRequest = async (req, res) => {
       });
     }
 
-    const friendship = await Friendship.findOneAndDelete({
-      _id: id,
-      requester: req.user.id,
-      status: "pending",
+    const friendship = await withActivityTransaction(async (session) => {
+      const record = await Friendship.findOneAndDelete(
+        {
+          _id: id,
+          requester: req.user.id,
+          status: "pending",
+        },
+        { session }
+      );
+
+      if (!record) return null;
+
+      await recordActivity(
+        {
+          actor: req.user.id,
+          audience: [record.requester, record.recipient],
+          actionType: "friend_request_cancelled",
+          entityId: record._id,
+          targetUsers: [record.recipient],
+        },
+        { session }
+      );
+
+      return record;
     });
 
     if (!friendship) {

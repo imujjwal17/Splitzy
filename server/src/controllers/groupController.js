@@ -1,3 +1,6 @@
+﻿import { recordActivity } from "../utils/recordActivity.js";
+import { withActivityTransaction } from "../utils/activityTransaction.js";
+
 import mongoose from "mongoose";
 import { Group } from "../models/groupModel.js";
 import { Friendship } from "../models/friendshipModel.js";
@@ -137,10 +140,33 @@ export const createGroup = async (req, res) => {
       });
     }
 
-    const group = await Group.create({
-      ...details.data,
-      createdBy: userId,
-      members: [userId, ...result.members],
+    const group = await withActivityTransaction(async (session) => {
+      const [created] = await Group.create(
+        [
+          {
+            ...details.data,
+            createdBy: userId,
+            members: [userId, ...result.members],
+          },
+        ],
+        { session }
+      );
+
+      await recordActivity(
+        {
+          actor: userId,
+          group: created._id,
+          audience: created.members,
+          actionType: "group_created",
+          entityId: created._id,
+          entityTitle: created.name,
+          groupName: created.name,
+          targetUsers: result.members,
+        },
+        { session }
+      );
+
+      return created;
     });
 
     const populated = await populateGroup(
@@ -201,7 +227,7 @@ export const getGroupById = async (req, res) => {
   }
 };
 
-// Update group details — creator only
+// Update group details â€” creator only
 export const updateGroup = async (req, res) => {
   try {
     if (!validId(req.params.id)) {
@@ -224,8 +250,8 @@ export const updateGroup = async (req, res) => {
       });
     }
 
-    const group = await populateGroup(
-      Group.findOneAndUpdate(
+    const updated = await withActivityTransaction(async (session) => {
+      const record = await Group.findOneAndUpdate(
         {
           _id: req.params.id,
           createdBy: req.user.id,
@@ -234,9 +260,31 @@ export const updateGroup = async (req, res) => {
         {
           new: true,
           runValidators: true,
+          session,
         }
-      )
-    );
+      );
+
+      if (!record) return null;
+
+      await recordActivity(
+        {
+          actor: req.user.id,
+          group: record._id,
+          audience: record.members,
+          actionType: "group_updated",
+          entityId: record._id,
+          entityTitle: record.name,
+          groupName: record.name,
+        },
+        { session }
+      );
+
+      return record;
+    });
+
+    const group = updated
+      ? await populateGroup(Group.findById(updated._id))
+      : null;
 
     if (!group) {
       return res.status(404).json({
@@ -253,7 +301,7 @@ export const updateGroup = async (req, res) => {
   }
 };
 
-// Add members — creator only
+// Add members â€” creator only
 export const addGroupMembers = async (req, res) => {
   try {
     if (!validId(req.params.id)) {
@@ -300,32 +348,76 @@ export const addGroupMembers = async (req, res) => {
       (id) => new mongoose.Types.ObjectId(id)
     );
 
-    const updated = await populateGroup(
-      Group.findOneAndUpdate(
+    const outcome = await withActivityTransaction(async (session) => {
+      const current = await Group.findOne({
+        _id: group._id,
+        createdBy: req.user.id,
+      }).session(session);
+
+      if (!current) {
+        return { error: "Group not found or access denied", status: 404 };
+      }
+
+      const currentMembers = new Set(current.members.map(String));
+
+      const added = newMembers.filter(
+        (id) => !currentMembers.has(id)
+      );
+
+      if (!added.length) {
+        return { error: "No new members to add", status: 400 };
+      }
+
+      if (current.members.length + added.length > 50) {
+        return { error: "A group cannot exceed 50 members", status: 409 };
+      }
+
+      const record = await Group.findOneAndUpdate(
         {
-          _id: group._id,
+          _id: current._id,
           createdBy: req.user.id,
-          $expr: {
-            $lte: [
-              {
-                $size: {
-                  $setUnion: ["$members", objectIds],
-                },
-              },
-              50,
-            ],
-          },
         },
         {
           $addToSet: {
-            members: { $each: objectIds },
+            members: {
+              $each: added.map(
+                (id) => new mongoose.Types.ObjectId(id)
+              ),
+            },
           },
         },
         {
           new: true,
           runValidators: true,
+          session,
         }
-      )
+      );
+
+      await recordActivity(
+        {
+          actor: req.user.id,
+          group: record._id,
+          audience: record.members,
+          actionType: "members_added",
+          entityId: record._id,
+          entityTitle: record.name,
+          groupName: record.name,
+          targetUsers: added,
+        },
+        { session }
+      );
+
+      return { record };
+    });
+
+    if (outcome.error) {
+      return res.status(outcome.status).json({
+        message: outcome.error,
+      });
+    }
+
+    const updated = await populateGroup(
+      Group.findById(outcome.record._id)
     );
 
     if (!updated) {
