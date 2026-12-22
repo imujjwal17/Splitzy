@@ -1,4 +1,4 @@
-import { Users, ArrowRight } from "lucide-react";
+﻿import { Users, ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import { formatMoney } from "@/lib/currency";
@@ -55,7 +55,7 @@ export default function FriendBalances({
             <Users size={26} strokeWidth={1.5} />
           </div>
 
-          <h3>You're all caught up</h3>
+          <h3>You&apos;re all caught up</h3>
 
           <p>No outstanding balances.</p>
         </div>

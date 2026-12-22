@@ -276,9 +276,9 @@ export default function ActivityPage() {
             YOUR ACTIVITY
           </span>
 
-          <h1>What's happening.</h1>
+          <h1>What&apos;s happening.</h1>
 
-          <p>A little of everything you've shared.</p>
+          <p>A little of everything you&apos;ve shared.</p>
         </div>
 
         <button

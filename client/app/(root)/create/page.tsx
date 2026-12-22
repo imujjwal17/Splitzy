@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -281,7 +281,7 @@ export default function CreateGroupPage() {
 
           <section className="create-members-section">
             <div className="create-members-heading">
-              <h2>Who's joining?</h2>
+              <h2>Who&apos;s joining?</h2>
 
               {!loading && !loadFailed && (
                 <span>{selected.length + 1} members</span>
