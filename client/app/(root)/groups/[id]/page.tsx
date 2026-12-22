@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -64,8 +64,12 @@ function initials(name: string) {
 
 export default function GroupDetailsPage() {
   const params = useParams<{ id: string }>();
+
+  return <GroupDetails key={params.id} groupId={params.id} />;
+}
+
+function GroupDetails({ groupId }: { groupId: string }) {
   const router = useRouter();
-  const groupId = params.id;
 
   const [group, setGroup] = useState<Group | null>(null);
   const [userId, setUserId] = useState("");
@@ -103,35 +107,47 @@ export default function GroupDetailsPage() {
     [router]
   );
 
-  const loadGroup = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const token = localStorage.getItem("splitzy_token");
-
-      if (!token) {
-        router.replace("/login");
-        return;
-      }
-
-      const [result, user] = await Promise.all([
-        getGroupById(groupId),
-        getCurrentUser(token),
-      ]);
-
-      setGroup(result.group);
-      setUserId(user._id || user.id);
-    } catch (err) {
-      handleError(err, "Unable to load this group.");
-    } finally {
-      setLoading(false);
-    }
-  }, [groupId, router, handleError]);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    void loadGroup();
-  }, [loadGroup]);
+    let active = true;
+
+    const token = localStorage.getItem("splitzy_token");
+
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+
+    void Promise.all([
+      getGroupById(groupId),
+      getCurrentUser(token),
+    ])
+      .then(([result, user]) => {
+        if (!active) return;
+
+        setGroup(result.group);
+        setUserId(user._id || user.id);
+      })
+      .catch((err) => {
+        if (active) {
+          handleError(err, "Unable to load this group.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [groupId, router, handleError, revision]);
+
+  function loadGroup() {
+    setLoading(true);
+    setError("");
+    setRevision((value) => value + 1);
+  }
 
   const isCreator = group?.createdBy?._id === userId;
 

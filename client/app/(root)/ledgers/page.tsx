@@ -40,8 +40,10 @@ export default function ExpensesPage() {
   const [data, setData] =
     useState<ExpenseHistoryData | null>(null);
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [requestState, setRequestState] = useState<{
+    key: string;
+    error: string;
+  } | null>(null);
   const [query, setQuery] = useState("");
   const [groupId, setGroupId] = useState("");
   const [splitType, setSplitType] = useState("");
@@ -55,16 +57,20 @@ export default function ExpensesPage() {
 
   const invalidDates = Boolean(from && to && from > to);
 
+  const requestKey = JSON.stringify([
+    query, groupId, splitType, from, to, page, revision,
+  ]);
+
+  const loading =
+    !invalidDates && requestState?.key !== requestKey;
+
+  const error =
+    requestState?.key === requestKey ? requestState.error : "";
+
   useEffect(() => {
+    if (invalidDates) return;
+
     let active = true;
-
-    if (invalidDates) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError("");
 
     const timer = window.setTimeout(async () => {
       try {
@@ -90,6 +96,7 @@ export default function ExpensesPage() {
         }
 
         setData(result);
+        setRequestState({ key: requestKey, error: "" });
       } catch (err) {
         if (!active) return;
 
@@ -103,9 +110,10 @@ export default function ExpensesPage() {
           return;
         }
 
-        setError("Unable to load your expenses.");
-      } finally {
-        if (active) setLoading(false);
+        setRequestState({
+          key: requestKey,
+          error: "Unable to load your expenses.",
+        });
       }
     }, 250);
 
@@ -120,9 +128,9 @@ export default function ExpensesPage() {
     from,
     to,
     page,
-    revision,
     router,
     invalidDates,
+    requestKey,
   ]);
 
   function refresh() {
@@ -524,4 +532,5 @@ export default function ExpensesPage() {
     </div>
   );
 }
+
 

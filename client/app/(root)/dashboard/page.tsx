@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import {
-  useCallback,
   useEffect,
   useState,
 } from "react";
@@ -43,34 +42,44 @@ export default function DashboardPage() {
   const [error, setError] = useState("");
   const [expenseOpen, setExpenseOpen] = useState(false);
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const result = await getDashboardBalances();
-
-      setData(result);
-    } catch (err) {
-      if (
-        axios.isAxiosError(err) &&
-        err.response?.status === 401
-      ) {
-        localStorage.removeItem("splitzy_token");
-        setData(null);
-        router.replace("/login");
-        return;
-      }
-
-      setError("Unable to load your dashboard.");
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
+    let active = true;
+
+    void getDashboardBalances()
+      .then((result) => {
+        if (active) setData(result);
+      })
+      .catch((err) => {
+        if (!active) return;
+
+        if (
+          axios.isAxiosError(err) &&
+          err.response?.status === 401
+        ) {
+          localStorage.removeItem("splitzy_token");
+          setData(null);
+          router.replace("/login");
+          return;
+        }
+
+        setError("Unable to load your dashboard.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router, revision]);
+
+  function refreshDashboard() {
+    setLoading(true);
+    setError("");
+    setRevision((value) => value + 1);
+  }
 
   const overview = [
     {
@@ -126,7 +135,7 @@ export default function DashboardPage() {
           onClose={() => setExpenseOpen(false)}
           onSaved={() => {
             setExpenseOpen(false);
-            void loadDashboard();
+            refreshDashboard();
           }}
         />
       )}
@@ -137,7 +146,7 @@ export default function DashboardPage() {
           <button
             type="button"
             className="dashboard-refresh-button"
-            onClick={loadDashboard}
+            onClick={refreshDashboard}
             disabled={loading}
             title="Refresh dashboard"
             aria-label="Refresh dashboard"
@@ -177,7 +186,7 @@ export default function DashboardPage() {
 
           <button
             type="button"
-            onClick={loadDashboard}
+            onClick={refreshDashboard}
             disabled={loading}
           >
             Retry
@@ -245,3 +254,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+

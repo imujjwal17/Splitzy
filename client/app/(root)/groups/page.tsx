@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -115,32 +115,43 @@ export default function GroupsPage() {
   const [category, setCategory] =
     useState<Category | "all">("all");
 
-  const loadGroups = useCallback(async () => {
-    setLoading(true);
-    setError("");
-
-    try {
-      const result = await getGroups();
-      setGroups(result.groups ?? []);
-    } catch (err) {
-      if (
-        axios.isAxiosError(err) &&
-        err.response?.status === 401
-      ) {
-        localStorage.removeItem("splitzy_token");
-        router.replace("/login");
-        return;
-      }
-
-      setError("Unable to load groups. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }, [router]);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    void loadGroups();
-  }, [loadGroups]);
+    let active = true;
+
+    void getGroups()
+      .then((result) => {
+        if (active) setGroups(result.groups ?? []);
+      })
+      .catch((err) => {
+        if (!active) return;
+
+        if (
+          axios.isAxiosError(err) &&
+          err.response?.status === 401
+        ) {
+          localStorage.removeItem("splitzy_token");
+          router.replace("/login");
+          return;
+        }
+
+        setError("Unable to load groups. Please try again.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [router, revision]);
+
+  function loadGroups() {
+    setLoading(true);
+    setError("");
+    setRevision((value) => value + 1);
+  }
 
   const filteredGroups = groups.filter((group) => {
     const query = search.trim().toLowerCase();

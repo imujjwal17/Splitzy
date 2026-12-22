@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -32,7 +32,6 @@ import { formatMoney } from "@/lib/currency";
 
 import type {
   ActivityAction,
-  ActivityCategory,
   ActivityFilter,
   ActivityRecord,
   ActivityResponse,
@@ -196,63 +195,67 @@ export default function ActivityPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const loadActivity = useCallback(async () => {
-    const currentRequest = ++requestId.current;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const token = localStorage.getItem("splitzy_token");
-
-      if (!token) {
-        router.replace("/login");
-        return;
-      }
-
-      const [user, result] = await Promise.all([
-        getCurrentUser(token),
-        getActivity({
-          category: filter,
-          page,
-          limit: PAGE_SIZE,
-        }),
-      ]);
-
-      if (currentRequest !== requestId.current) return;
-
-      setUserId(user._id);
-      setData(result);
-    } catch (err) {
-      if (currentRequest !== requestId.current) return;
-
-      if (
-        axios.isAxiosError(err) &&
-        [401, 403].includes(err.response?.status || 0)
-      ) {
-        localStorage.removeItem("splitzy_token");
-        router.replace("/login");
-        return;
-      }
-
-      setError("We couldn't load your activity. Please try again.");
-    } finally {
-      if (currentRequest === requestId.current) {
-        setLoading(false);
-      }
-    }
-  }, [filter, page, router]);
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
-    void loadActivity();
+    const currentRequest = ++requestId.current;
+    const token = localStorage.getItem("splitzy_token");
+
+    if (!token) {
+      router.replace("/login");
+      return;
+    }
+
+    void Promise.all([
+      getCurrentUser(token),
+      getActivity({
+        category: filter,
+        page,
+        limit: PAGE_SIZE,
+      }),
+    ])
+      .then(([user, result]) => {
+        if (currentRequest !== requestId.current) return;
+
+        setUserId(user._id);
+        setData(result);
+      })
+      .catch((err) => {
+        if (currentRequest !== requestId.current) return;
+
+        if (
+          axios.isAxiosError(err) &&
+          [401, 403].includes(err.response?.status || 0)
+        ) {
+          localStorage.removeItem("splitzy_token");
+          router.replace("/login");
+          return;
+        }
+
+        setError("We couldn't load your activity. Please try again.");
+      })
+      .finally(() => {
+        if (currentRequest === requestId.current) {
+          setLoading(false);
+        }
+      });
 
     return () => {
       requestId.current += 1;
     };
-  }, [loadActivity]);
+  }, [filter, page, router, revision]);
+
+  function refreshActivity() {
+    requestId.current += 1;
+    setLoading(true);
+    setError("");
+    setRevision((value) => value + 1);
+  }
 
   function changeFilter(nextFilter: ActivityFilter) {
     if (nextFilter === filter) return;
+    requestId.current += 1;
+    setError("");
 
     setLoading(true);
     setFilter(nextFilter);
@@ -260,6 +263,9 @@ export default function ActivityPage() {
   }
 
   function changePage(nextPage: number) {
+    if (nextPage === page) return;
+    requestId.current += 1;
+    setError("");
     setLoading(true);
     setPage(nextPage);
   }
@@ -284,7 +290,7 @@ export default function ActivityPage() {
         <button
           type="button"
           className="activity-refresh"
-          onClick={() => void loadActivity()}
+          onClick={refreshActivity}
           disabled={loading}
           aria-label="Refresh activity"
         >
@@ -371,7 +377,7 @@ export default function ActivityPage() {
             <p>{error}</p>
             <button
               className="activity-refresh"
-              onClick={() => void loadActivity()}
+              onClick={refreshActivity}
             >
               Try again
             </button>
@@ -504,3 +510,7 @@ export default function ActivityPage() {
     </div>
   );
 }
+
+
+
+

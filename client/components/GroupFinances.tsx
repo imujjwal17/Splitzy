@@ -1,7 +1,6 @@
 ﻿"use client";
 
 import {
-  useCallback,
   useEffect,
   useState,
 } from "react";
@@ -90,43 +89,64 @@ export default function GroupFinances({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedExpenseId, setSelectedExpenseId] =
     useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [financeRevision, setFinanceRevision] = useState(0);
 
-  const loadFinances = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const [requestState, setRequestState] = useState<{
+    key: string;
+    error: string;
+  } | null>(null);
 
-    try {
-      const [balances, expenseResult] =
-        await Promise.all([
-          getGroupBalances(groupId),
-          getGroupExpenses(groupId, page, PAGE_SIZE),
-        ]);
+  const requestKey = JSON.stringify([
+    groupId, page, memberCount, financeRevision,
+  ]);
 
-      setData(balances);
-      setExpenses(expenseResult.expenses ?? []);
-    } catch (err) {
-      if (
-        axios.isAxiosError(err) &&
-        err.response?.status === 401
-      ) {
-        localStorage.removeItem("splitzy_token");
-        setData(null);
-        setExpenses([]);
-        router.replace("/login");
-        return;
-      }
+  const loading = requestState?.key !== requestKey;
 
-      setError("Unable to load group finances.");
-    } finally {
-      setLoading(false);
-    }
-  }, [groupId, page, router]);
+  const error =
+    requestState?.key === requestKey ? requestState.error : "";
 
   useEffect(() => {
-    void loadFinances();
-  }, [loadFinances, memberCount]);
+    let active = true;
+
+    void Promise.all([
+      getGroupBalances(groupId),
+      getGroupExpenses(groupId, page, PAGE_SIZE),
+    ])
+      .then(([balances, expenseResult]) => {
+        if (!active) return;
+
+        setData(balances);
+        setExpenses(expenseResult.expenses ?? []);
+        setRequestState({ key: requestKey, error: "" });
+      })
+      .catch((err) => {
+        if (!active) return;
+
+        if (
+          axios.isAxiosError(err) &&
+          err.response?.status === 401
+        ) {
+          localStorage.removeItem("splitzy_token");
+          setData(null);
+          setExpenses([]);
+          router.replace("/login");
+          return;
+        }
+
+        setRequestState({
+          key: requestKey,
+          error: "Unable to load group finances.",
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [groupId, page, router, requestKey]);
+
+  function loadFinances() {
+    setFinanceRevision((value) => value + 1);
+  }
 
   function refreshSettlements() {
     setSettlementRevision((value) => value + 1);
@@ -606,6 +626,7 @@ export default function GroupFinances({
     </div>
   );
 }
+
 
 
 

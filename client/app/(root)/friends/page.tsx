@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -154,8 +154,33 @@ export default function FriendsPage() {
   }, [handleError]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    let active = true;
+
+    void Promise.all([
+      getFriends(),
+      getFriendRequests(),
+    ])
+      .then(([friendData, requestData]) => {
+        if (!active) return;
+
+        setFriends(friendData.friends || []);
+        setReceived(requestData.received || []);
+        setSent(requestData.sent || []);
+      })
+      .catch((err) => {
+        if (!active) return;
+
+        setLoadFailed(true);
+        handleError(err);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [handleError]);
 
   async function handleSearch(event: FormEvent) {
     event.preventDefault();

@@ -62,8 +62,22 @@ export default function SettlementHistory({
     useState<SettlementHistoryData | null>(null);
 
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [actionError, setError] = useState("");
+
+  const [requestState, setRequestState] = useState<{
+    key: string;
+    error: string;
+  } | null>(null);
+
+  const requestKey = JSON.stringify([
+    groupId, page, revision,
+  ]);
+
+  const loading = requestState?.key !== requestKey;
+
+  const error = loading
+    ? ""
+    : requestState?.error || actionError;
 
   const [confirmId, setConfirmId] =
     useState<string | null>(null);
@@ -94,44 +108,47 @@ export default function SettlementHistory({
     [router]
   );
 
-  const loadHistory = useCallback(async () => {
+  useEffect(() => {
     const requestId = ++requestRef.current;
 
-    setLoading(true);
-    setError("");
+    void getGroupSettlements(
+      groupId,
+      page,
+      PAGE_SIZE
+    )
+      .then((result: SettlementHistoryData) => {
+        if (requestId !== requestRef.current) return;
 
-    try {
-      const result: SettlementHistoryData =
-        await getGroupSettlements(
-          groupId,
-          page,
-          PAGE_SIZE
-        );
+        setData(result);
+        setError("");
+        setRequestState({ key: requestKey, error: "" });
+      })
+      .catch((err) => {
+        if (requestId !== requestRef.current) return;
 
-      if (requestId !== requestRef.current) return;
+        if (
+          axios.isAxiosError(err) &&
+          err.response?.status === 401
+        ) {
+          localStorage.removeItem("splitzy_token");
+          setData(null);
+          router.replace("/login");
+          return;
+        }
 
-      setData(result);
-    } catch (err) {
-      if (requestId !== requestRef.current) return;
-
-      handleError(
-        err,
-        "Unable to load settlement history."
-      );
-    } finally {
-      if (requestId === requestRef.current) {
-        setLoading(false);
-      }
-    }
-  }, [groupId, page, handleError]);
-
-  useEffect(() => {
-    void loadHistory();
+        setRequestState({
+          key: requestKey,
+          error: axios.isAxiosError(err)
+            ? err.response?.data?.message ??
+              "Unable to load settlement history."
+            : "Unable to load settlement history.",
+        });
+      });
 
     return () => {
       requestRef.current += 1;
     };
-  }, [loadHistory, revision]);
+  }, [groupId, page, router, requestKey]);
 
   async function handleReverse(id: string) {
     if (busyRef.current) return;
@@ -420,3 +437,4 @@ export default function SettlementHistory({
     </section>
   );
 }
+
