@@ -285,7 +285,6 @@ export default function ExpenseDrawer({
         axios.isAxiosError(err) &&
         err.response?.status === 401
       ) {
-        localStorage.removeItem("splitzy_token");
         window.location.replace("/login");
         return;
       }
@@ -683,3 +682,4 @@ export default function ExpenseDrawer({
     </dialog>
   );
 }
+

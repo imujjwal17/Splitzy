@@ -1,6 +1,10 @@
 ﻿import activityRoutes from "./src/routes/activityRoutes.js";
 import dotenv from "dotenv";
 import express from "express";
+import cookieParser from "cookie-parser";
+import csrfProtection from "./src/middleware/csrfProtection.js";
+import { AuthSession } from "./src/models/authSessionModel.js";
+import { assertJwtSecret } from "./src/utils/jwt.js";
 import cors from "cors";
 
 import connectDB from "./src/db/index.js";
@@ -33,6 +37,15 @@ app.use(
   })
 );
 
+app.use(cookieParser());
+
+app.use("/api", (req, res, next) => {
+  res.setHeader("Cache-Control", "no-store");
+  next();
+});
+
+app.use("/api", csrfProtection);
+
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
@@ -52,9 +65,7 @@ app.get("/", (req, res) => {
 
 async function startServer() {
   try {
-    if (!process.env.JWT_SECRET) {
-      throw new Error("JWT_SECRET is missing");
-    }
+    assertJwtSecret();
 
     await connectDB();
 
@@ -64,6 +75,7 @@ async function startServer() {
     await Settlement.createIndexes();
     await Activity.createCollection();
     await Activity.createIndexes();
+    await AuthSession.createIndexes();
 
     app.listen(PORT, () => {
       console.log(
@@ -89,6 +101,9 @@ async function startServer() {
 }
 
 startServer();
+
+
+
 
 
 

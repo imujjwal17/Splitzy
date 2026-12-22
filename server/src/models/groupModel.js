@@ -69,7 +69,7 @@ const groupSchema = new Schema(
   { timestamps: true }
 );
 
-groupSchema.pre("validate", function (next) {
+groupSchema.pre("validate", function () {
   if (this.createdBy) {
     const members = new Set(this.members.map(String));
 
@@ -78,10 +78,10 @@ groupSchema.pre("validate", function (next) {
     this.members = [...members];
   }
 
-  next();
 });
 
 groupSchema.index({ members: 1, updatedAt: -1 });
 groupSchema.index({ createdBy: 1 });
 
 export const Group = mongoose.model("Group", groupSchema);
+

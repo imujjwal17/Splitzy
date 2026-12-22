@@ -1,12 +1,14 @@
-import axios from "axios";
+﻿import axios from "axios";
 
 const api = axios.create({
-  baseURL:
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://localhost:8001/api",
+  baseURL: "/api",
+  withCredentials: true,
+
   headers: {
     "Content-Type": "application/json",
+    "X-Splitzy-Session": "cookie",
   },
+
   timeout: 15000,
 });
 

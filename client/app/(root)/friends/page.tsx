@@ -115,7 +115,6 @@ export default function FriendsPage() {
     (err: unknown) => {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -663,3 +662,4 @@ export default function FriendsPage() {
     </div>
   );
 }
+

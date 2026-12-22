@@ -131,7 +131,6 @@ export default function GroupsPage() {
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -382,3 +381,4 @@ export default function GroupsPage() {
     </div>
   );
 }
+

@@ -126,7 +126,6 @@ export default function GroupFinances({
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          localStorage.removeItem("splitzy_token");
           setData(null);
           setExpenses([]);
           router.replace("/login");
@@ -626,6 +625,7 @@ export default function GroupFinances({
     </div>
   );
 }
+
 
 
 

@@ -5,12 +5,7 @@ export async function getActivity({
   page = 1,
   limit = 20,
 } = {}) {
-  const token = localStorage.getItem("splitzy_token");
-
   const response = await api.get("/activity", {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
     params: {
       category,
       page,

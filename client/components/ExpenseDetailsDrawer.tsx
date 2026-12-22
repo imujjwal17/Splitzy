@@ -96,18 +96,12 @@ export default function ExpenseDetailsDrawer({
       setError("");
 
       try {
-        const token = localStorage.getItem("splitzy_token");
-
-        if (!token) {
-          window.location.replace("/login");
-          return;
-        }
 
         const [result, groupResult, user] =
           await Promise.all([
             getExpenseById(expenseId),
             getGroups(),
-            getCurrentUser(token),
+            getCurrentUser(),
           ]);
 
         if (!active) return;
@@ -138,7 +132,6 @@ export default function ExpenseDetailsDrawer({
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          localStorage.removeItem("splitzy_token");
           window.location.replace("/login");
           return;
         }
@@ -196,7 +189,6 @@ export default function ExpenseDetailsDrawer({
         axios.isAxiosError(err) &&
         err.response?.status === 401
       ) {
-        localStorage.removeItem("splitzy_token");
         window.location.replace("/login");
         return;
       }
@@ -491,3 +483,4 @@ export default function ExpenseDetailsDrawer({
     </dialog>
   );
 }
+

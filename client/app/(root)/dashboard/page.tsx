@@ -58,7 +58,6 @@ export default function DashboardPage() {
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          localStorage.removeItem("splitzy_token");
           setData(null);
           router.replace("/login");
           return;
@@ -254,5 +253,6 @@ export default function DashboardPage() {
     </div>
   );
 }
+
 
 

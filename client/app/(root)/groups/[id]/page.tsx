@@ -94,7 +94,6 @@ function GroupDetails({ groupId }: { groupId: string }) {
     (err: unknown, fallback: string) => {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -112,16 +111,10 @@ function GroupDetails({ groupId }: { groupId: string }) {
   useEffect(() => {
     let active = true;
 
-    const token = localStorage.getItem("splitzy_token");
-
-    if (!token) {
-      router.replace("/login");
-      return;
-    }
 
     void Promise.all([
       getGroupById(groupId),
-      getCurrentUser(token),
+      getCurrentUser(),
     ])
       .then(([result, user]) => {
         if (!active) return;
@@ -578,3 +571,4 @@ function GroupDetails({ groupId }: { groupId: string }) {
     </div>
   );
 }
+

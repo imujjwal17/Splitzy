@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+﻿import mongoose, { Schema } from "mongoose";
 
 const MAX_AMOUNT_PAISE = 100_000_000;
 
@@ -123,7 +123,7 @@ const expenseSchema = new Schema(
    }
 );
 
-expenseSchema.pre("validate", function (next) {
+expenseSchema.pre("validate", function () {
   const total = this.splits.reduce(
     (sum, split) => sum + split.amountPaise,
     0
@@ -163,7 +163,6 @@ expenseSchema.pre("validate", function (next) {
     );
   }
 
-  next();
 });
 
 expenseSchema.index({

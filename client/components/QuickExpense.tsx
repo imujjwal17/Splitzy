@@ -77,16 +77,10 @@ export default function QuickExpense({
       setError("");
 
       try {
-        const token = localStorage.getItem("splitzy_token");
-
-        if (!token) {
-          window.location.replace("/login");
-          return;
-        }
 
         const [result, user] = await Promise.all([
           getGroups(),
-          getCurrentUser(token),
+          getCurrentUser(),
         ]);
 
         if (!active) return;
@@ -106,7 +100,6 @@ export default function QuickExpense({
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          localStorage.removeItem("splitzy_token");
           window.location.replace("/login");
           return;
         }
@@ -264,3 +257,4 @@ export default function QuickExpense({
     </dialog>
   );
 }
+

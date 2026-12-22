@@ -199,15 +199,9 @@ export default function ActivityPage() {
 
   useEffect(() => {
     const currentRequest = ++requestId.current;
-    const token = localStorage.getItem("splitzy_token");
-
-    if (!token) {
-      router.replace("/login");
-      return;
-    }
 
     void Promise.all([
-      getCurrentUser(token),
+      getCurrentUser(),
       getActivity({
         category: filter,
         page,
@@ -227,7 +221,6 @@ export default function ActivityPage() {
           axios.isAxiosError(err) &&
           [401, 403].includes(err.response?.status || 0)
         ) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -510,6 +503,7 @@ export default function ActivityPage() {
     </div>
   );
 }
+
 
 
 

@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+﻿import mongoose, { Schema } from "mongoose";
 
 const friendshipSchema = new Schema(
   {
@@ -42,15 +42,13 @@ const friendshipSchema = new Schema(
 friendshipSchema.index({ requester: 1, status: 1 });
 friendshipSchema.index({ recipient: 1, status: 1 });
 
-friendshipSchema.pre("validate", function (next) {
+friendshipSchema.pre("validate", function () {
   if (this.requester && this.recipient) {
     const requesterId = this.requester.toString();
     const recipientId = this.recipient.toString();
 
     if (requesterId === recipientId) {
-      return next(
-        new Error("You cannot add yourself as a friend.")
-      );
+      throw new Error("You cannot add yourself as a friend.");
     }
 
     this.pairKey = [requesterId, recipientId]
@@ -58,7 +56,6 @@ friendshipSchema.pre("validate", function (next) {
       .join(":");
   }
 
-  next();
 });
 
 export const Friendship = mongoose.model(

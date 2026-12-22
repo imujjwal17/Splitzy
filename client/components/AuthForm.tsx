@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -33,6 +33,19 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     if (loading) return;
 
+    if (
+      isSignup &&
+      (
+        Array.from(password).length < 15 ||
+        new TextEncoder().encode(password).length > 72
+      )
+    ) {
+      setError(
+        "Password must be at least 15 characters and at most 72 bytes."
+      );
+      return;
+    }
+
     setError("");
     setLoading(true);
 
@@ -55,11 +68,10 @@ export default function AuthForm({ mode }: AuthFormProps) {
         password,
       });
 
-      if (!result.token) {
-        throw new Error("Authentication token missing");
+      if (!result.user) {
+        throw new Error("Authentication session missing");
       }
 
-      localStorage.setItem("splitzy_token", result.token);
 
       router.replace("/dashboard");
     } catch (err: unknown) {
@@ -197,7 +209,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
                 autoComplete={
                   isSignup ? "new-password" : "current-password"
                 }
-                minLength={isSignup ? 8 : undefined}
+                minLength={isSignup ? 15 : undefined}
                 required
               />
 
@@ -219,7 +231,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
             {isSignup && (
               <p className="auth-hint">
-                Use at least 8 characters.
+                Use at least 15 characters. Passphrases work well.
               </p>
             )}
           </div>
@@ -272,3 +284,4 @@ export default function AuthForm({ mode }: AuthFormProps) {
     </main>
   );
 }
+

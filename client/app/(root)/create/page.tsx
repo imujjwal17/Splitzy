@@ -75,16 +75,10 @@ export default function CreateGroupPage() {
       setLoadFailed(false);
       setError("");
 
-      const token = localStorage.getItem("splitzy_token");
-
-      if (!token) {
-        router.replace("/login");
-        return;
-      }
 
       try {
         const [currentUser, result] = await Promise.all([
-          getCurrentUser(token),
+          getCurrentUser(),
           getFriends(),
         ]);
 
@@ -99,7 +93,6 @@ export default function CreateGroupPage() {
           axios.isAxiosError(err) &&
           err.response?.status === 401
         ) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -167,7 +160,6 @@ export default function CreateGroupPage() {
     } catch (err) {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 401) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -438,3 +430,4 @@ export default function CreateGroupPage() {
     </div>
   );
 }
+

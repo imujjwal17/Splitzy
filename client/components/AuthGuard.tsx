@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import axios from "axios";
-import { getCurrentUser } from "../api/auth";
+import { getCurrentUser, logoutUser } from "../api/auth";
 import Sidebar from "./sidebar";
 
 export type AuthUser = {
@@ -34,20 +34,13 @@ export default function AuthGuard({
       setLoading(true);
       setError("");
 
-      const token = localStorage.getItem("splitzy_token");
-
-      if (!token) {
-        router.replace("/login");
-        return;
-      }
 
       try {
-        const currentUser = await getCurrentUser(token);
+        const currentUser = await getCurrentUser();
 
         if (!active) return;
 
         if (!currentUser) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -61,7 +54,6 @@ export default function AuthGuard({
           axios.isAxiosError(err) &&
           [401, 403].includes(err.response?.status ?? 0)
         ) {
-          localStorage.removeItem("splitzy_token");
           router.replace("/login");
           return;
         }
@@ -81,10 +73,25 @@ export default function AuthGuard({
     };
   }, [router, attempt]);
 
-  function handleLogout() {
-    localStorage.removeItem("splitzy_token");
+  async function handleLogout() {
+    setLoading(true);
+    setError("");
+
+    try {
+      await logoutUser();
+    } catch (err) {
+      if (
+        !axios.isAxiosError(err) ||
+        err.response?.status !== 401
+      ) {
+        setError("Unable to sign out. Please try again.");
+        setLoading(false);
+        return;
+      }
+    }
+
     setUser(null);
-    router.replace("/login");
+    window.location.replace("/login");
   }
 
   if (loading) {
@@ -137,3 +144,4 @@ export default function AuthGuard({
     </div>
   );
 }
+

@@ -1,11 +1,21 @@
-import jwt from "jsonwebtoken";
+﻿import { verifyAccessToken } from "../utils/jwt.js";
+import { findActiveSession } from "../utils/authSession.js";
 
-const authMiddleware = (req, res, next) => {
+import {
+  SESSION_COOKIE,
+  clearSessionCookie,
+} from "../utils/sessionCookie.js";
+
+const authMiddleware = async (req, res, next) => {
+  const cookieToken = req.cookies?.[SESSION_COOKIE];
+
   const authorization = req.headers.authorization;
 
-  const token = authorization?.startsWith("Bearer ")
+  const bearerToken = authorization?.startsWith("Bearer ")
     ? authorization.slice(7)
     : req.header("x-auth-token");
+
+  const token = cookieToken || bearerToken;
 
   if (!token) {
     return res.status(401).json({
@@ -13,26 +23,47 @@ const authMiddleware = (req, res, next) => {
     });
   }
 
-  try {
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET,
-      { algorithms: ["HS256"] }
-    );
+  let user;
 
-    if (!decoded.user?.id) {
-      return res.status(401).json({
-        message: "Invalid token",
-      });
+  try {
+    user = verifyAccessToken(token);
+
+  } catch {
+    if (cookieToken) {
+      clearSessionCookie(res);
     }
 
-    req.user = decoded.user;
-    next();
-  } catch {
     return res.status(401).json({
       message: "Invalid or expired token",
     });
   }
+
+  try {
+    const session = await findActiveSession(
+      token,
+      user.id
+    );
+
+    if (!session) {
+      if (cookieToken) {
+        clearSessionCookie(res);
+      }
+
+      return res.status(401).json({
+        message: "Session expired or revoked",
+      });
+    }
+
+    req.user = user;
+    req.authSessionId = session._id;
+
+  } catch {
+    return res.status(503).json({
+      message: "Unable to verify session. Please try again.",
+    });
+  }
+
+  next();
 };
 
 export default authMiddleware;

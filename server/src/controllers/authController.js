@@ -1,5 +1,16 @@
-import { User } from "../models/userModel.js";
-import jwt from "jsonwebtoken";
+﻿import { User } from "../models/userModel.js";
+import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
+
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
+  randomBytes(32).toString("hex"),
+  10
+);
+import { createSession } from "../utils/authSession.js";
+import {
+  wantsCookieSession,
+  setSessionCookie,
+} from "../utils/sessionCookie.js";
 
 export const register = async (req, res) => {
   try {
@@ -32,11 +43,11 @@ export const register = async (req, res) => {
     }
 
     if (
-      password.length < 8 ||
+      Array.from(password).length < 15 ||
       Buffer.byteLength(password, "utf8") > 72
     ) {
       return res.status(400).json({
-        message: "Password must be at least 8 characters and at most 72 bytes",
+        message: "Password must be at least 15 characters and at most 72 bytes",
       });
     }
 
@@ -111,28 +122,27 @@ export const login = async (req, res) => {
       email: email.trim().toLowerCase(),
     }).select("+password");
 
-    if (!user || !(await user.isPasswordCorrect(password))) {
+    const validPassword = user
+      ? await user.isPasswordCorrect(password)
+      : await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
+
+    if (!user || !validPassword) {
       return res.status(401).json({
         message: "Invalid credentials",
       });
     }
 
-    const token = jwt.sign(
-      {
-        user: {
-          id: user._id.toString(),
-        },
-      },
-      process.env.JWT_SECRET,
-      {
-        algorithm: "HS256",
-        expiresIn: "1h",
-      }
-    );
+    const token = await createSession(user._id);
+
+    const cookieMode = wantsCookieSession(req);
+
+    if (cookieMode) {
+      setSessionCookie(res, token);
+    }
 
     return res.status(200).json({
       message: "Login successful",
-      token,
+      ...(cookieMode ? {} : { token }),
       user: {
         id: user._id,
         username: user.username,
@@ -149,3 +159,6 @@ export const login = async (req, res) => {
     });
   }
 };
+
+
+
