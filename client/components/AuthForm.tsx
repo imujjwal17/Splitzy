@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -10,7 +10,7 @@ import {
   Loader2,
 } from "lucide-react";
 import axios from "axios";
-import { loginUser, registerUser } from "../api/auth";
+import { loginUser, registerUser } from "../api-client/auth";
 
 type AuthFormProps = {
   mode: "login" | "signup";

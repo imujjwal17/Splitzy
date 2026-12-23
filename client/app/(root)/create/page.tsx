@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -20,9 +20,9 @@ import {
   Search,
 } from "lucide-react";
 
-import { getFriends } from "@/api/friends";
-import { createGroup } from "@/api/groups";
-import { getCurrentUser } from "@/api/auth";
+import { getFriends } from "@/api-client/friends";
+import { createGroup } from "@/api-client/groups";
+import { getCurrentUser } from "@/api-client/auth";
 
 type Person = {
   _id: string;

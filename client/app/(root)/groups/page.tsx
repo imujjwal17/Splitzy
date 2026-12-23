@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -20,7 +20,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 
-import { getGroups } from "@/api/groups";
+import { getGroups } from "@/api-client/groups";
 
 type Person = {
   _id: string;

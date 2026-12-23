@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -26,8 +26,8 @@ import {
   History,
 } from "lucide-react";
 
-import { getActivity } from "@/api/activity";
-import { getCurrentUser } from "@/api/auth";
+import { getActivity } from "@/api-client/activity";
+import { getCurrentUser } from "@/api-client/auth";
 import { formatMoney } from "@/lib/currency";
 
 import type {

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useCallback,
@@ -23,7 +23,7 @@ import {
 import {
   getGroupSettlements,
   reverseSettlement,
-} from "@/api/settlements";
+} from "@/api-client/settlements";
 
 import { formatMoney } from "@/lib/currency";
 

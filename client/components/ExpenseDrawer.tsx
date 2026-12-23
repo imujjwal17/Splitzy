@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useEffect,
@@ -17,7 +17,7 @@ import {
 
 import axios from "axios";
 
-import { createExpense, updateExpense } from "@/api/expenses";
+import { createExpense, updateExpense } from "@/api-client/expenses";
 import { formatMoney } from "@/lib/currency";
 
 import {

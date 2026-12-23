@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import axios from "axios";
@@ -22,7 +22,7 @@ import {
 
 import QuickExpense from "@/components/QuickExpense";
 import ExpenseDetailsDrawer from "@/components/ExpenseDetailsDrawer";
-import { getAllExpenses } from "@/api/expenses";
+import { getAllExpenses } from "@/api-client/expenses";
 import { formatMoney } from "@/lib/currency";
 import type { ExpenseHistoryData } from "@/types/expenseHistory";
 

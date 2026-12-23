@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -17,8 +17,8 @@ import {
   Plus,
 } from "lucide-react";
 
-import { getGroups } from "@/api/groups";
-import { getCurrentUser } from "@/api/auth";
+import { getGroups } from "@/api-client/groups";
+import { getCurrentUser } from "@/api-client/auth";
 import ExpenseDrawer from "@/components/ExpenseDrawer";
 import type { Person } from "@/types/dashboard";
 

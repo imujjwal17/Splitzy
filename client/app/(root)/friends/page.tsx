@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -25,7 +25,7 @@ import {
   acceptFriendRequest,
   declineFriendRequest,
   cancelFriendRequest,
-} from "@/api/friends";
+} from "@/api-client/friends";
 
 type Person = {
   _id: string;

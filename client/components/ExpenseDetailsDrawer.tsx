@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
@@ -17,10 +17,10 @@ import ExpenseDrawer from "@/components/ExpenseDrawer";
 import {
   getExpenseById,
   deleteExpense,
-} from "@/api/expenses";
+} from "@/api-client/expenses";
 
-import { getGroups } from "@/api/groups";
-import { getCurrentUser } from "@/api/auth";
+import { getGroups } from "@/api-client/groups";
+import { getCurrentUser } from "@/api-client/auth";
 import { formatMoney } from "@/lib/currency";
 
 import type { Person } from "@/types/dashboard";

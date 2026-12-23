@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useEffect,
@@ -23,7 +23,7 @@ import RecentTransactions from "@/components/recentTransactions";
 import FriendBalances from "@/components/FriendBalances";
 import QuickExpense from "@/components/QuickExpense";
 
-import { getDashboardBalances } from "@/api/balances";
+import { getDashboardBalances } from "@/api-client/balances";
 
 import {
   formatMoney,

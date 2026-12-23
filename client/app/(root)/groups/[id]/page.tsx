@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -23,10 +23,10 @@ import {
   getGroupById,
   updateGroup,
   addGroupMembers,
-} from "@/api/groups";
+} from "@/api-client/groups";
 
-import { getFriends } from "@/api/friends";
-import { getCurrentUser } from "@/api/auth";
+import { getFriends } from "@/api-client/friends";
+import { getCurrentUser } from "@/api-client/auth";
 
 type Person = {
   _id: string;

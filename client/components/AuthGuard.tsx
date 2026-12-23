@@ -1,10 +1,10 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import axios from "axios";
-import { getCurrentUser, logoutUser } from "../api/auth";
+import { getCurrentUser, logoutUser } from "../api-client/auth";
 import Sidebar from "./sidebar";
 
 export type AuthUser = {

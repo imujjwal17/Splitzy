@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useEffect,
@@ -27,8 +27,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import { getGroupBalances } from "@/api/balances";
-import { getGroupExpenses } from "@/api/expenses";
+import { getGroupBalances } from "@/api-client/balances";
+import { getGroupExpenses } from "@/api-client/expenses";
 
 import {
   formatMoney,

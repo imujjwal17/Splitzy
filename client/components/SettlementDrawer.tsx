@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   useEffect,
@@ -18,7 +18,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import { createSettlement } from "@/api/settlements";
+import { createSettlement } from "@/api-client/settlements";
 import { formatMoney } from "@/lib/currency";
 import type { SuggestedSettlement } from "@/types/expenses";
 import type { CreateSettlementPayload } from "@/types/settlements";
