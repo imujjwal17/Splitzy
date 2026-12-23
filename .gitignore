@@ -50,3 +50,12 @@ dump/
 # Optional: Ignore uploads or local data folders
 public/uploads/
 data/
+
+# Environment files
+.env.*
+!.env.sample
+!.env.example
+
+# Generated TypeScript and Next.js files
+*.tsbuildinfo
+next-env.d.ts

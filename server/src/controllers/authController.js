@@ -1,4 +1,4 @@
-﻿import { User } from "../models/userModel.js";
+import { User } from "../models/userModel.js";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 
@@ -8,7 +8,6 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
 );
 import { createSession } from "../utils/authSession.js";
 import {
-  wantsCookieSession,
   setSessionCookie,
 } from "../utils/sessionCookie.js";
 
@@ -134,15 +133,11 @@ export const login = async (req, res) => {
 
     const token = await createSession(user._id);
 
-    const cookieMode = wantsCookieSession(req);
-
-    if (cookieMode) {
-      setSessionCookie(res, token);
-    }
+    setSessionCookie(res, token);
 
     return res.status(200).json({
       message: "Login successful",
-      ...(cookieMode ? {} : { token }),
+
       user: {
         id: user._id,
         username: user.username,
@@ -159,6 +154,3 @@ export const login = async (req, res) => {
     });
   }
 };
-
-
-

@@ -1,4 +1,4 @@
-﻿import mongoose from "mongoose";
+import mongoose from "mongoose";
 import { Group } from "../models/groupModel.js";
 
 export class FinancialError extends Error {
@@ -30,7 +30,7 @@ export async function withFinancialTransaction({
             $inc: { financialVersion: 1 },
           },
           {
-            new: true,
+            returnDocument: "after",
             session,
             timestamps: false,
           }
@@ -60,4 +60,3 @@ export async function withFinancialTransaction({
     await session.endSession();
   }
 }
-

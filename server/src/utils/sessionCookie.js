@@ -1,4 +1,4 @@
-﻿export const SESSION_COOKIE = "splitzy_session";
+export const SESSION_COOKIE = "splitzy_session";
 
 const ONE_HOUR = 60 * 60 * 1000;
 
@@ -11,9 +11,7 @@ function cookieOptions() {
   };
 }
 
-export function wantsCookieSession(req) {
-  return req.get("X-Splitzy-Session") === "cookie";
-}
+
 
 export function setSessionCookie(res, token) {
   res.cookie(SESSION_COOKIE, token, {

@@ -1,4 +1,4 @@
-﻿import { verifyAccessToken } from "../utils/jwt.js";
+import { verifyAccessToken } from "../utils/jwt.js";
 import { findActiveSession } from "../utils/authSession.js";
 
 import {
@@ -9,13 +9,7 @@ import {
 const authMiddleware = async (req, res, next) => {
   const cookieToken = req.cookies?.[SESSION_COOKIE];
 
-  const authorization = req.headers.authorization;
-
-  const bearerToken = authorization?.startsWith("Bearer ")
-    ? authorization.slice(7)
-    : req.header("x-auth-token");
-
-  const token = cookieToken || bearerToken;
+  const token = cookieToken;
 
   if (!token) {
     return res.status(401).json({

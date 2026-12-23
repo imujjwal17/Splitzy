@@ -1,10 +1,13 @@
 ﻿import activityRoutes from "./src/routes/activityRoutes.js";
 import dotenv from "dotenv";
 import express from "express";
+import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import csrfProtection from "./src/middleware/csrfProtection.js";
+import { createProxyAuthentication } from "./src/middleware/proxyAuthentication.js";
 import { AuthSession } from "./src/models/authSessionModel.js";
 import { assertJwtSecret } from "./src/utils/jwt.js";
+import { assertProductionConfig } from "./src/utils/productionConfig.js";
 import cors from "cors";
 
 import connectDB from "./src/db/index.js";
@@ -26,7 +29,31 @@ dotenv.config();
 
 const app = express();
 
-const PORT = process.env.PORT || 8001;
+app.disable("x-powered-by");
+
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        frameAncestors: ["'none'"],
+        upgradeInsecureRequests:
+          process.env.NODE_ENV === "production" ? [] : null,
+      },
+    },
+    xFrameOptions: {
+      action: "deny",
+    },
+    strictTransportSecurity:
+      process.env.NODE_ENV === "production"
+        ? {
+            maxAge: 31536000,
+            includeSubDomains: false,
+          }
+        : false,
+  })
+);
+
+const PORT = Number(process.env.PORT || 8001);
 
 app.use(
   cors({
@@ -43,6 +70,8 @@ app.use("/api", (req, res, next) => {
   res.setHeader("Cache-Control", "no-store");
   next();
 });
+
+app.use("/api", createProxyAuthentication());
 
 app.use("/api", csrfProtection);
 
@@ -66,6 +95,7 @@ app.get("/", (req, res) => {
 async function startServer() {
   try {
     assertJwtSecret();
+    assertProductionConfig();
 
     await connectDB();
 
@@ -77,7 +107,7 @@ async function startServer() {
     await Activity.createIndexes();
     await AuthSession.createIndexes();
 
-    app.listen(PORT, () => {
+    app.listen(PORT, process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1", () => {
       console.log(
         `Server running on http://localhost:${PORT}`
       );
@@ -101,9 +131,5 @@ async function startServer() {
 }
 
 startServer();
-
-
-
-
 
 

@@ -1,4 +1,4 @@
-﻿import { recordActivity } from "../utils/recordActivity.js";
+import { recordActivity } from "../utils/recordActivity.js";
 import { withActivityTransaction } from "../utils/activityTransaction.js";
 
 import mongoose from "mongoose";
@@ -258,7 +258,7 @@ export const updateGroup = async (req, res) => {
         },
         { $set: details.data },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
           session,
         }
@@ -387,7 +387,7 @@ export const addGroupMembers = async (req, res) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
           session,
         }

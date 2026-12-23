@@ -1,4 +1,4 @@
-﻿import { recordActivity } from "../utils/recordActivity.js";
+import { recordActivity } from "../utils/recordActivity.js";
 import { withActivityTransaction } from "../utils/activityTransaction.js";
 
 import mongoose from "mongoose";
@@ -275,7 +275,7 @@ const respondToRequest = async (req, res, status) => {
           },
         },
         {
-          new: true,
+          returnDocument: "after",
           runValidators: true,
           session,
         }
